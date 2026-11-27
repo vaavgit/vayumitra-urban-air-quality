@@ -1,4 +1,4 @@
-/** AQI category to light-theme Tailwind & accent tokens (WCAG AA compliant contrast) */
+/** Returns WCAG AA-compliant light-theme Tailwind classes for a CPCB AQI category. */
 export function getAQICategoryClasses(category: string): {
   bg: string;
   text: string;
@@ -23,6 +23,7 @@ export function getAQICategoryClasses(category: string): {
   }
 }
 
+/** Returns a semantic color/alert emoji pairing for a CPCB AQI category. */
 export function getAQIEmoji(category: string): string {
   switch (category) {
     case "Good": return "🟢";
@@ -35,6 +36,7 @@ export function getAQIEmoji(category: string): string {
   }
 }
 
+/** Returns Tailwind badge classes for an IAQ intervention cost tier (`Free`, `DIY`, `Appliance`). */
 export function getCostTierColor(tier: string): string {
   switch (tier) {
     case "Free": return "bg-emerald-50 text-emerald-800 border-emerald-200";
@@ -44,6 +46,7 @@ export function getCostTierColor(tier: string): string {
   }
 }
 
+/** Returns WCAG AA-compliant text color classes for IAQ intervention impact priority levels. */
 export function getImpactColor(impact: string): string {
   switch (impact) {
     case "High": return "text-rose-700 font-bold";

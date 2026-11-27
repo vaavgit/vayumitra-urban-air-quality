@@ -8,7 +8,7 @@ interface RateEntry {
 const MAX_MAP_ENTRIES = 1000;
 
 /**
- * Creates a bounded per-IP in-memory rate limiter for API routes.
+ * Creates a bounded per-IP in-memory sliding-window rate limiter for API routes.
  */
 export function createRateLimiter(limit: number, windowMs: number = 60_000) {
   const store = new Map<string, RateEntry>();
@@ -18,7 +18,6 @@ export function createRateLimiter(limit: number, windowMs: number = 60_000) {
     const entry = store.get(ip);
 
     if (!entry || now > entry.resetAt) {
-      // Prune expired entries if map grows large
       if (store.size >= MAX_MAP_ENTRIES) {
         for (const [key, val] of store) {
           if (now > val.resetAt) store.delete(key);
@@ -39,12 +38,14 @@ export function createRateLimiter(limit: number, windowMs: number = 60_000) {
 }
 
 /**
- * Extracts client IP safely from proxy headers.
+ * Extracts client IP safely, preferring Vercel's verified edge proxy header
+ * before falling back to standard proxy forwarding headers.
  */
 export function getClientIP(req: NextRequest): string {
   return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
     req.headers.get("x-real-ip")?.trim() ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown"
   );
 }

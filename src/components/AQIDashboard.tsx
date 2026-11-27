@@ -1,6 +1,8 @@
 "use client";
 
+import { memo, useMemo } from "react";
 import { getAQICategoryClasses, getAQIEmoji } from "@/lib/ui-helpers";
+import { assessInversionRisk } from "@/lib/aqi/impactCalculator";
 import { LandmarkIcon, resolveCityLandmark } from "@/components/CityLandmarks";
 import type { CPCBIndex } from "@/lib/types";
 
@@ -63,9 +65,7 @@ function AQIRingGauge({ aqi, category }: { aqi: number; category: string }) {
 
   return (
     <svg viewBox="0 0 140 140" className="w-28 h-28" aria-hidden="true">
-      {/* Subtle outer dial halo */}
       <circle cx={cx} cy={cy} r={62} fill="none" stroke="rgba(15,23,42,0.04)" strokeWidth="1" />
-      {/* Track */}
       <circle
         cx={cx}
         cy={cy}
@@ -77,7 +77,6 @@ function AQIRingGauge({ aqi, category }: { aqi: number; category: string }) {
         strokeDasharray={`${arcLen} ${circumference}`}
         transform={`rotate(150 ${cx} ${cy})`}
       />
-      {/* Active Fill */}
       {aqi > 0 && (
         <circle
           cx={cx}
@@ -98,10 +97,10 @@ function AQIRingGauge({ aqi, category }: { aqi: number; category: string }) {
       <text x={cx} y={cy - 4} textAnchor="middle" fill="#0f172a" fontSize="28" fontWeight="800" fontFamily="inherit">
         {aqi}
       </text>
-      <text x={cx} y={cy + 14} textAnchor="middle" fill="#475569" fontSize="9.5" fontWeight="700" letterSpacing="1" fontFamily="inherit">
+      <text x={cx} y={cy + 14} textAnchor="middle" fill="#334155" fontSize="9.5" fontWeight="700" letterSpacing="1" fontFamily="inherit">
         NAQI
       </text>
-      <text x={cx} y={cy + 27} textAnchor="middle" fill="#94a3b8" fontSize="8" fontFamily="inherit">
+      <text x={cx} y={cy + 27} textAnchor="middle" fill="#475569" fontSize="8" fontFamily="inherit">
         / 500
       </text>
     </svg>
@@ -128,25 +127,29 @@ function PollutantCard({
 
   return (
     <div
-      className={`rounded-xl p-2.5 sm:p-3 transition-all border ${
+      className={`rounded-xl p-2.5 sm:p-3 transition-colors border ${
         over
           ? "bg-rose-50/75 border-rose-200 hover:bg-rose-50"
           : "bg-white/85 border-slate-200/80 hover:border-slate-300 hover:bg-white"
       }`}
     >
       <div className="flex items-center justify-between mb-0.5">
-        <span className="text-xs text-slate-600 font-semibold">{label}</span>
+        <span className="text-xs text-slate-700 font-semibold">{label}</span>
         {over ? (
-          <span className="text-[10px] text-rose-700 font-semibold">▲ Exceeds CPCB</span>
+          <span className="text-[10px] text-rose-800 font-semibold">
+            <span aria-hidden="true">▲ </span>Exceeds CPCB
+          </span>
         ) : (
-          <span className="text-[10px] text-slate-500">{subLabel}</span>
+          <span className="text-[10px] text-slate-600">{subLabel}</span>
         )}
       </div>
       <div className="flex items-baseline gap-1.5 mb-1.5">
-        <span className="text-lg sm:text-xl font-bold text-slate-900">{typeof value === "number" ? value.toFixed(1) : "–"}</span>
-        <span className="text-[11px] text-slate-500">{unit}</span>
+        <span className="text-lg sm:text-xl font-bold text-slate-900">
+          {typeof value === "number" ? value.toFixed(1) : "–"}
+        </span>
+        <span className="text-[11px] text-slate-600">{unit}</span>
       </div>
-      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true">
         <div
           className={`h-full rounded-full ${over ? "bg-rose-500" : barColor} transition-all duration-700`}
           style={{ width: `${Math.max(4, pct)}%` }}
@@ -159,14 +162,20 @@ function PollutantCard({
 function WeatherChip({ icon, label, hint }: { icon: string; label: string; hint?: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 bg-white/85 border border-slate-200 rounded-full px-3 py-1.5 text-slate-700 text-xs font-medium shadow-2xs">
-      <span aria-hidden="true" className="text-sm">{icon}</span>
+      <span aria-hidden="true" className="text-sm">
+        {icon}
+      </span>
       <span className="font-semibold text-slate-900">{label}</span>
-      {hint && <span className="text-slate-500 text-[11px]">· {hint}</span>}
+      {hint && <span className="text-slate-600 text-[11px]">· {hint}</span>}
     </span>
   );
 }
 
-export default function AQIDashboard({
+/**
+ * Displays real-time CPCB National AQI radial gauge, CPCB 0–500 spectrum, dominant pollutant,
+ * inversion risk assessment, pollutant concentrations, humidity, wind dispersion, and WCAG `.sr-only` twins.
+ */
+const AQIDashboard = memo(function AQIDashboard({
   cityDisplayName,
   stateName,
   naqi,
@@ -189,6 +198,18 @@ export default function AQIDashboard({
   const markerLeftPct = Math.min(Math.max((naqi.aqi / 500) * 100, 1), 99);
   const dispersionHint = windSpeed >= 12 ? "Good dispersion" : windSpeed >= 6 ? "Moderate mixing" : "Low wind — traps smog";
 
+  const inversion = useMemo(
+    () => assessInversionRisk({ windSpeedKmh: windSpeed, humidityPct: humidity, pm25 }),
+    [windSpeed, humidity, pm25]
+  );
+
+  const inversionBadgeClass =
+    inversion.level === "Severe"
+      ? "bg-rose-50 border-rose-200 text-rose-900"
+      : inversion.level === "Moderate"
+        ? "bg-amber-50 border-amber-200 text-amber-900"
+        : "bg-emerald-50 border-emerald-200 text-emerald-900";
+
   return (
     <section
       aria-label="Live AQI Dashboard"
@@ -196,32 +217,39 @@ export default function AQIDashboard({
       aria-atomic="true"
       className="glass-card p-3.5 sm:p-4 animate-fade-in-up relative overflow-hidden"
     >
+      {/* Structured screen-reader twin for SVG radial gauge and CPCB scale */}
+      <div className="sr-only" aria-label="Air quality numerical summary">
+        CPCB NAQI for {cityDisplayName ?? "selected city"} is {naqi.aqi} out of 500, category {naqi.category}.
+        Dominant pollutant is {naqi.dominantPollutant}. PM2.5 is {pm25.toFixed(1)} µg/m³, PM10 is {pm10.toFixed(1)} µg/m³,
+        NO2 is {no2.toFixed(1)} µg/m³. Atmospheric dispersion status: {inversion.headline}.
+      </div>
+
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         {cityDisplayName && (
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
             <h3 className="text-sm sm:text-base font-bold text-slate-900">
               {lang === "hi" ? `लाइव वायु गुणवत्ता: ${cityDisplayName}` : `Live Air Quality: ${cityDisplayName}`}
             </h3>
-            <span className="text-[10px] text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] text-emerald-900 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
               LIVE
             </span>
           </div>
         )}
-        <div className="flex items-center gap-3 text-xs text-slate-500 font-medium">
+        <div className="flex items-center gap-3 text-xs text-slate-600 font-medium">
           {loading && (
             <span className="flex items-center gap-1.5 text-slate-700">
-              <span className="animate-spin text-slate-900">◌</span>
+              <span className="animate-spin text-slate-900" aria-hidden="true">◌</span>
               Refreshing…
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5 text-slate-600">
+          <span className="inline-flex items-center gap-1.5 text-slate-700">
             <span className="w-5 h-3.5 shrink-0 inline-block opacity-75">
               <LandmarkIcon city={cityDisplayName || ""} stateName={stateName} stroke="#334155" strokeWidth={2} />
             </span>
             <span>
-              {landmark.monumentName} <span className="hidden md:inline text-slate-400">· {landmark.tagline}</span>
+              {landmark.monumentName} <span className="hidden md:inline text-slate-600">· {landmark.tagline}</span>
             </span>
           </span>
         </div>
@@ -234,7 +262,9 @@ export default function AQIDashboard({
           <div
             className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold border ${ringStyle.pillBg} ${ringStyle.pillText} ${ringStyle.pillBorder}`}
           >
-            <span role="img" aria-label={`AQI category: ${naqi.category}`}>{emoji}</span>
+            <span role="img" aria-label={`AQI category: ${naqi.category}`}>
+              {emoji}
+            </span>
             <span>{displayCategory}</span>
           </div>
         </div>
@@ -242,19 +272,32 @@ export default function AQIDashboard({
         <div className="flex-1 w-full space-y-2.5">
           <div className={`rounded-xl border px-3.5 py-2.5 ${cls.bg} ${cls.border}`}>
             <p className={`text-sm font-semibold leading-snug ${cls.text}`}>{naqi.healthMessage}</p>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Dominant pollutant: <strong className="text-slate-900">{naqi.dominantPollutant}</strong>{" "}
-              <span className="text-slate-500">(CPCB NAQI)</span>
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
+              <p className="text-xs text-slate-700">
+                Dominant pollutant: <strong className="text-slate-900">{naqi.dominantPollutant}</strong>{" "}
+                <span className="text-slate-600">(CPCB NAQI)</span>
+              </p>
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${inversionBadgeClass}`}
+                title={inversion.detail}
+              >
+                <span aria-hidden="true">{inversion.level === "Severe" ? "⚠️" : inversion.level === "Moderate" ? "🌫️" : "🍃"}</span>
+                <span>{inversion.headline}</span>
+              </span>
+            </div>
           </div>
 
           {/* CPCB NAQI 0-500 Scale Spectrum */}
           <div className="bg-white/80 border border-slate-200/80 rounded-xl px-3 py-2">
-            <div className="flex justify-between text-[10px] text-slate-500 mb-1 font-medium">
+            <div className="flex justify-between text-[10px] text-slate-600 mb-1 font-medium">
               <span>CPCB NAQI Scale</span>
               <span>0 (Good) — 500 (Severe)</span>
             </div>
-            <div className="relative h-2 rounded-full overflow-hidden flex bg-slate-100">
+            <div
+              className="relative h-2 rounded-full overflow-hidden flex bg-slate-100"
+              role="img"
+              aria-label={`CPCB NAQI position: ${naqi.aqi} out of 500 (${naqi.category})`}
+            >
               {NAQI_BANDS.map((b) => (
                 <div
                   key={b.label}
@@ -269,7 +312,7 @@ export default function AQIDashboard({
                 aria-hidden="true"
               />
             </div>
-            <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-medium">
+            <div className="flex justify-between text-[10px] text-slate-600 mt-1 font-medium" aria-hidden="true">
               <span>0</span>
               <span>100</span>
               <span>200</span>
@@ -288,8 +331,8 @@ export default function AQIDashboard({
                 const pct = Math.min((v / 500) * 100, 100);
                 return (
                   <div key={k} className="flex items-center gap-1.5 bg-white/85 border border-slate-200 rounded-lg px-2 py-1">
-                    <span className="text-[11px] text-slate-600 font-mono font-medium">{k}</span>
-                    <div className="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <span className="text-[11px] text-slate-700 font-mono font-medium">{k}</span>
+                    <div className="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true">
                       <div className="h-full rounded-full bg-slate-800" style={{ width: `${Math.max(4, pct)}%` }} />
                     </div>
                     <span className="text-[11px] text-slate-900 font-bold">{v}</span>
@@ -309,20 +352,34 @@ export default function AQIDashboard({
       </div>
 
       {/* Weather + Source combined compact footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-t border-slate-200/80 pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 border-t border-slate-200/80 pt-2">
         <div className="flex flex-wrap gap-2">
           <WeatherChip icon="💧" label={`Humidity ${humidity}%`} />
           <WeatherChip icon="💨" label={`Wind ${windSpeed} km/h`} hint={dispersionHint} />
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span>📡 <strong className="text-slate-800">{source}</strong></span>
-          <span>🕐 <strong className="text-slate-800">{fetchedAt} IST</strong></span>
-          <span className="text-emerald-700 font-semibold flex items-center gap-1">
-            <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+          <span>
+            <span aria-hidden="true">📡 </span>
+            <strong className="text-slate-800">{source}</strong>
+          </span>
+          <span>
+            <span aria-hidden="true">🕐 </span>
+            <strong className="text-slate-800">{fetchedAt} IST</strong>
+          </span>
+          <span className="text-emerald-800 font-semibold flex items-center gap-1">
+            <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clipRule="evenodd"
+              />
+            </svg>
             Verified telemetry
           </span>
         </div>
       </div>
     </section>
   );
-}
+});
+
+export default AQIDashboard;

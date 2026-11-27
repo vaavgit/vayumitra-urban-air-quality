@@ -71,6 +71,10 @@ function getCommuteAlternative(params: {
   };
 }
 
+/**
+ * Generates a complete deterministic 3-pillar daily plan (morning/afternoon/evening routines,
+ * prioritized IAQ hacks, and commute mitigation) when Gemini API is unavailable or disabled.
+ */
 export function buildDeterministicPlan(params: {
   naqi: CPCBIndex;
   windows: DiurnalWindow[];

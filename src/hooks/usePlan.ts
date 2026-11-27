@@ -11,13 +11,17 @@ export interface PlanResult {
   impact: ImpactMetrics;
 }
 
-interface UsePlanReturn {
+export interface UsePlanReturn {
   result: PlanResult | null;
   loading: boolean;
   error: string | null;
   generatePlan: (city: string, persona: PersonaConfig, lat?: number, lon?: number) => Promise<PlanResult | null>;
 }
 
+/**
+ * React hook invoking `POST /api/plan` to compute deterministic CPCB/GHG metrics and
+ * Gemini-personalized routines for a given city and household profile.
+ */
 export function usePlan(): UsePlanReturn {
   const [result, setResult] = useState<PlanResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -33,7 +37,7 @@ export function usePlan(): UsePlanReturn {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ city, persona, lat, lon }),
         });
-        const json = await res.json();
+        const json = (await res.json()) as PlanResult & { error?: string };
         if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
         const planResult = json as PlanResult;
         setResult(planResult);

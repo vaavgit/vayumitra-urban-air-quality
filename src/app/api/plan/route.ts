@@ -8,49 +8,30 @@ import { calculateImpact, getEffectiveMode, getModeLabel } from "@/lib/aqi/impac
 import { buildDeterministicPlan } from "@/lib/aqi/deterministicPlan";
 import { PlanRequestSchema, AIPlanResponseSchema } from "@/lib/validation";
 import { createRateLimiter, getClientIP } from "@/lib/rateLimit";
+import { enforceRateLimit, parseJsonBody, sanitizePromptInput } from "@/lib/apiHelpers";
 import type { AIPlan } from "@/lib/types";
 
 const checkRateLimit = createRateLimiter(12, 60_000);
 
+const ROUTINE_CARD_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    timeRange: { type: "string" },
+    recommended: { type: "array", items: { type: "string" } },
+    avoid: { type: "array", items: { type: "string" } },
+    timing: { type: "string" },
+    co2eImpact: { type: "string" },
+    pm25Impact: { type: "string" },
+  },
+  required: ["timeRange", "recommended", "avoid", "timing", "co2eImpact", "pm25Impact"],
+};
+
 const PLAN_JSON_SCHEMA = {
   type: "object",
   properties: {
-    morningRoutine: {
-      type: "object",
-      properties: {
-        timeRange: { type: "string" },
-        recommended: { type: "array", items: { type: "string" } },
-        avoid: { type: "array", items: { type: "string" } },
-        timing: { type: "string" },
-        co2eImpact: { type: "string" },
-        pm25Impact: { type: "string" },
-      },
-      required: ["timeRange", "recommended", "avoid", "timing", "co2eImpact", "pm25Impact"],
-    },
-    afternoonRoutine: {
-      type: "object",
-      properties: {
-        timeRange: { type: "string" },
-        recommended: { type: "array", items: { type: "string" } },
-        avoid: { type: "array", items: { type: "string" } },
-        timing: { type: "string" },
-        co2eImpact: { type: "string" },
-        pm25Impact: { type: "string" },
-      },
-      required: ["timeRange", "recommended", "avoid", "timing", "co2eImpact", "pm25Impact"],
-    },
-    eveningRoutine: {
-      type: "object",
-      properties: {
-        timeRange: { type: "string" },
-        recommended: { type: "array", items: { type: "string" } },
-        avoid: { type: "array", items: { type: "string" } },
-        timing: { type: "string" },
-        co2eImpact: { type: "string" },
-        pm25Impact: { type: "string" },
-      },
-      required: ["timeRange", "recommended", "avoid", "timing", "co2eImpact", "pm25Impact"],
-    },
+    morningRoutine: ROUTINE_CARD_JSON_SCHEMA,
+    afternoonRoutine: ROUTINE_CARD_JSON_SCHEMA,
+    eveningRoutine: ROUTINE_CARD_JSON_SCHEMA,
     iaqHacks: {
       type: "array",
       items: {
@@ -96,20 +77,18 @@ const PLAN_JSON_SCHEMA = {
   ],
 };
 
-export async function POST(req: NextRequest) {
-  const ip = getClientIP(req);
-  if (!checkRateLimit(ip)) {
-    return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429 });
-  }
+/**
+ * Generates a personalized 3-pillar daily air quality plan grounded in live Open-Meteo telemetry,
+ * deterministic CPCB NAQI and India GHG calculations, and structured Gemini output.
+ */
+export async function POST(req: NextRequest): Promise<NextResponse> {
+  const limited = enforceRateLimit(req, checkRateLimit, getClientIP);
+  if (limited) return limited;
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
+  const parsedBody = await parseJsonBody(req);
+  if (parsedBody.error) return parsedBody.error;
 
-  const parsed = PlanRequestSchema.safeParse(body);
+  const parsed = PlanRequestSchema.safeParse(parsedBody.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed", details: parsed.error.flatten() },
@@ -122,7 +101,10 @@ export async function POST(req: NextRequest) {
   try {
     const location = await resolveIndianLocation({ city, lat, lon });
     if (!location) {
-      return NextResponse.json({ error: `City "${city}" not found in India` }, { status: 404 });
+      return NextResponse.json(
+        { error: "City not found in India. Try another spelling or nearby major city." },
+        { status: 404 }
+      );
     }
 
     const aqData = await fetchFullAQData(location.latitude, location.longitude, location);
@@ -151,6 +133,7 @@ export async function POST(req: NextRequest) {
     }
 
     const effectiveMode = getEffectiveMode(persona);
+    const safeCityDisplay = sanitizePromptInput(location.displayName);
     const systemPrompt = `You are VayuMitra, an expert Urban Air Quality Copilot for Indian households and communities.
 You receive REAL-TIME verified AQI telemetry fetched from Open-Meteo API. NEVER invent, alter, or extrapolate AQI numbers.
 Generate a deeply personalized, scientifically justified daily plan tailored to the Indian household persona, local meteorology, and clean diurnal windows.
@@ -160,7 +143,7 @@ Respond ONLY with valid JSON matching the schema provided.`;
 
     const userPrompt = `Create a daily air quality action plan for:
 
-<city_input>${location.displayName}</city_input>
+<city_input>${safeCityDisplay}</city_input>
 
 VERIFIED REAL-TIME TELEMETRY (DO NOT MODIFY):
 - CPCB Indian AQI: ${naqi.aqi} (${naqi.category}), Dominant Pollutant: ${naqi.dominantPollutant}

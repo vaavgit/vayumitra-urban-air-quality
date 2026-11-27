@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type { DiurnalWindow } from "@/lib/types";
 
 interface DiurnalWindowsProps {
@@ -13,21 +14,21 @@ const RANK_CONFIG = [
     enLabel: "Best Window",
     hiLabel: "सर्वश्रेष्ठ समय",
     tint: "bg-emerald-50/70 border-emerald-200/90",
-    dayBadge: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    dayBadge: "bg-emerald-100 text-emerald-900 border-emerald-200",
   },
   {
     medal: "🥈",
     enLabel: "2nd Window",
     hiLabel: "दूसरा समय",
     tint: "bg-sky-50/70 border-sky-200/90",
-    dayBadge: "bg-sky-100 text-sky-800 border-sky-200",
+    dayBadge: "bg-sky-100 text-sky-900 border-sky-200",
   },
   {
     medal: "🥉",
     enLabel: "3rd Window",
     hiLabel: "तीसरा समय",
     tint: "bg-slate-50/85 border-slate-200/90",
-    dayBadge: "bg-slate-100 text-slate-700 border-slate-200",
+    dayBadge: "bg-slate-100 text-slate-800 border-slate-200",
   },
 ];
 
@@ -50,7 +51,7 @@ function ClockIcon({ hour, size = 44 }: { hour: number; size?: number }) {
       {[0, 3, 6, 9].map((n) => {
         const a = (n / 12) * 360 - 90;
         const p = toXY(a, r * 0.8);
-        return <circle key={n} cx={p.x} cy={p.y} r="1" fill="#94a3b8" />;
+        return <circle key={n} cx={p.x} cy={p.y} r="1" fill="#64748b" />;
       })}
       <line x1={cx} y1={cy} x2={h.x} y2={h.y} stroke="#0f172a" strokeWidth="2" strokeLinecap="round" />
       <line x1={cx} y1={cy} x2={m.x} y2={m.y} stroke="#475569" strokeWidth="1.5" strokeLinecap="round" />
@@ -59,7 +60,11 @@ function ClockIcon({ hour, size = 44 }: { hour: number; size?: number }) {
   );
 }
 
-export default function DiurnalWindows({ windows, lang = "en" }: DiurnalWindowsProps) {
+/**
+ * Renders the top three upcoming non-overlapping 2-hour clean-air windows with analog
+ * clock indicators, PM2.5 averages, and wind dispersion speed.
+ */
+const DiurnalWindows = memo(function DiurnalWindows({ windows, lang = "en" }: DiurnalWindowsProps) {
   if (!windows || windows.length === 0) return null;
 
   return (
@@ -67,10 +72,10 @@ export default function DiurnalWindows({ windows, lang = "en" }: DiurnalWindowsP
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-            <span className="text-lg">🪟</span>
-            {lang === "hi" ? "स्वच्छ हवा के समय (अगले 48 घंटे IST)" : "Clean Air Windows (Upcoming 48h IST)"}
+            <span className="text-lg" aria-hidden="true">🪟</span>
+            <span>{lang === "hi" ? "स्वच्छ हवा के समय (अगले 48 घंटे IST)" : "Clean Air Windows (Upcoming 48h IST)"}</span>
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             {lang === "hi"
               ? "खिड़कियां खोलने या बाहर निकलने के लिए सबसे कम PM2.5 समय"
               : "Lowest-PM2.5 windows to ventilate your home or schedule outdoor errands"}
@@ -84,7 +89,7 @@ export default function DiurnalWindows({ windows, lang = "en" }: DiurnalWindowsP
           return (
             <div
               key={i}
-              className={`rounded-2xl border p-4 transition-all hover:shadow-md ${cfg.tint}`}
+              className={`rounded-2xl border p-4 transition-shadow hover:shadow-md ${cfg.tint}`}
             >
               <div className="flex items-center justify-between mb-3">
                 <span className="text-lg" aria-hidden="true">{cfg.medal}</span>
@@ -97,10 +102,10 @@ export default function DiurnalWindows({ windows, lang = "en" }: DiurnalWindowsP
                   <span
                     className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
                       w.quality === "Good"
-                        ? "bg-emerald-100 border-emerald-200 text-emerald-800"
+                        ? "bg-emerald-100 border-emerald-200 text-emerald-900"
                         : w.quality === "Fair"
-                          ? "bg-amber-100 border-amber-200 text-amber-800"
-                          : "bg-rose-100 border-rose-200 text-rose-800"
+                          ? "bg-amber-100 border-amber-200 text-amber-900"
+                          : "bg-rose-100 border-rose-200 text-rose-900"
                     }`}
                   >
                     {w.quality}
@@ -114,7 +119,7 @@ export default function DiurnalWindows({ windows, lang = "en" }: DiurnalWindowsP
                   <div className="text-slate-900 font-bold text-base sm:text-lg leading-tight">
                     {w.startIST} – {w.endIST}
                   </div>
-                  <div className="text-slate-500 text-xs">{lang === "hi" ? cfg.hiLabel : cfg.enLabel}</div>
+                  <div className="text-slate-600 text-xs">{lang === "hi" ? cfg.hiLabel : cfg.enLabel}</div>
                 </div>
               </div>
 
@@ -139,4 +144,6 @@ export default function DiurnalWindows({ windows, lang = "en" }: DiurnalWindowsP
       </div>
     </section>
   );
-}
+});
+
+export default DiurnalWindows;

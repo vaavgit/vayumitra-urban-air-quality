@@ -42,6 +42,10 @@ function getWindowQuality(avgPM25: number): "Good" | "Fair" | "Poor" {
   return "Poor";
 }
 
+/**
+ * Scans up to 48 upcoming hourly IST air quality samples to find top 3 non-overlapping
+ * clean-air windows sorted by lowest PM2.5 and strongest wind dispersion.
+ */
 export function findDiurnalWindows(
   hourly: HourlyAQ,
   windowLengthHours: number = 2,

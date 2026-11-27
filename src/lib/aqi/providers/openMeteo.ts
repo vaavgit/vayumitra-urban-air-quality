@@ -17,6 +17,60 @@ interface StateCapitalEntry {
   location: GeoLocation;
 }
 
+interface ReverseGeocodePayload {
+  city?: string;
+  locality?: string;
+  principalSubdivision?: string;
+}
+
+interface GeocodeApiItem {
+  name?: string;
+  admin1?: string;
+  country_code?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+interface GeocodeApiPayload {
+  results?: GeocodeApiItem[];
+}
+
+interface AirQualityApiPayload {
+  current?: {
+    pm2_5?: number;
+    pm10?: number;
+    nitrogen_dioxide?: number;
+    sulphur_dioxide?: number;
+    ozone?: number;
+    carbon_monoxide?: number;
+    us_aqi?: number;
+    european_aqi?: number;
+    time?: string;
+  };
+  hourly?: {
+    time?: string[];
+    pm2_5?: number[];
+    pm10?: number[];
+    us_aqi?: number[];
+    nitrogen_dioxide?: number[];
+    ozone?: number[];
+  };
+}
+
+interface WeatherApiPayload {
+  current?: {
+    temperature_2m?: number;
+    relative_humidity_2m?: number;
+    wind_speed_10m?: number;
+    wind_direction_10m?: number;
+    precipitation?: number;
+    time?: string;
+  };
+  hourly?: {
+    wind_speed_10m?: number[];
+  };
+}
+
 /**
  * Canonical Indian States & Union Territories -> Capital/Anchor City coordinates.
  * Ensures searching a state name (e.g. "Himachal Pradesh", "Kerala", "Goa", "Sikkim")
@@ -60,6 +114,9 @@ const INDIAN_STATE_CAPITALS: StateCapitalEntry[] = [
   { aliases: ["dadra and nagar haveli", "daman and diu", "dadra and nagar haveli and daman and diu", "daman", "diu"], location: { name: "Daman", displayName: "Daman, Dadra and Nagar Haveli and Daman and Diu", latitude: 20.3974, longitude: 72.8328, state: "Dadra and Nagar Haveli and Daman and Diu", country: "India" } },
 ];
 
+/**
+ * Matches direct Indian state or union territory names/abbreviations to their canonical anchor city.
+ */
 export function matchIndianStateQuery(query: string): GeoLocation | null {
   const normalized = query.toLowerCase().replace(/\s+/g, " ").trim();
   for (const entry of INDIAN_STATE_CAPITALS) {
@@ -75,7 +132,7 @@ async function reverseGeocodeIndia(lat: number, lon: number): Promise<{ name?: s
     const url = `${REVERSE_GEO_BASE}?latitude=${lat}&longitude=${lon}&localityLanguage=en`;
     const res = await fetch(url, { signal: AbortSignal.timeout(2000) });
     if (!res.ok) return null;
-    const json = (await res.json()) as Record<string, unknown>;
+    const json = (await res.json()) as ReverseGeocodePayload;
     const city = String(json.city || json.locality || "").trim();
     const state = String(json.principalSubdivision || "").trim();
     if (!city && !state) return null;
@@ -91,7 +148,7 @@ interface CacheEntry<T> {
 }
 
 const cache = new Map<string, CacheEntry<unknown>>();
-const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 500;
 
 function cacheGet<T>(key: string): T | null {
@@ -118,6 +175,9 @@ function cacheSet<T>(key: string, data: T): void {
   cache.set(key, { data, expiresAt: now + CACHE_TTL_MS });
 }
 
+/**
+ * Queries Indian locations from canonical state capitals and Open-Meteo Geocoding API (`countryCode=IN`).
+ */
 export async function geocodeCity(cityName: string): Promise<GeoLocation[]> {
   const cacheKey = `geo:${cityName.toLowerCase().trim()}`;
   const cached = cacheGet<GeoLocation[]>(cacheKey);
@@ -134,17 +194,16 @@ export async function geocodeCity(cityName: string): Promise<GeoLocation[]> {
     throw new Error(`Geocoding failed: ${res.status}`);
   }
 
-  const json = await res.json();
-  const apiResults: GeoLocation[] = (json.results || []).map((r: Record<string, unknown>) => ({
-    name: String(r.name),
-    displayName: `${r.name}, ${r.admin1 || r.country_code}`,
-    latitude: Number(r.latitude),
-    longitude: Number(r.longitude),
+  const json = (await res.json()) as GeocodeApiPayload;
+  const apiResults: GeoLocation[] = (json.results || []).map((r) => ({
+    name: String(r.name ?? ""),
+    displayName: `${r.name ?? ""}, ${r.admin1 || r.country_code || "India"}`,
+    latitude: Number(r.latitude ?? 0),
+    longitude: Number(r.longitude ?? 0),
     state: String(r.admin1 || ""),
     country: "India",
   }));
 
-  // Also include partial prefix state matches for autocomplete convenience
   const norm = cityName.toLowerCase().trim();
   const stateMatches = exactStateMatch
     ? [exactStateMatch]
@@ -165,6 +224,9 @@ export async function geocodeCity(cityName: string): Promise<GeoLocation[]> {
   return merged;
 }
 
+/**
+ * Fetches current and 48-hour hourly air quality concentrations (`Asia/Kolkata`) from Open-Meteo.
+ */
 export async function fetchAirQuality(lat: number, lon: number): Promise<{ current: CurrentAQ; hourly: HourlyAQ }> {
   const cacheKey = `aq:${lat.toFixed(3)}:${lon.toFixed(3)}`;
   const cached = cacheGet<{ current: CurrentAQ; hourly: HourlyAQ }>(cacheKey);
@@ -186,8 +248,9 @@ export async function fetchAirQuality(lat: number, lon: number): Promise<{ curre
   });
   if (!res.ok) throw new Error(`Air quality fetch failed: ${res.status}`);
 
-  const json = await res.json();
-  const c = json.current;
+  const json = (await res.json()) as AirQualityApiPayload;
+  const c = json.current ?? {};
+  const h = json.hourly ?? {};
 
   const result = {
     current: {
@@ -196,18 +259,18 @@ export async function fetchAirQuality(lat: number, lon: number): Promise<{ curre
       nitrogen_dioxide: c.nitrogen_dioxide ?? 0,
       sulphur_dioxide: c.sulphur_dioxide ?? 0,
       ozone: c.ozone ?? 0,
-      carbon_monoxide: (c.carbon_monoxide ?? 0) / 1000, // convert µg to mg/m³
+      carbon_monoxide: (c.carbon_monoxide ?? 0) / 1000,
       us_aqi: c.us_aqi ?? 0,
       european_aqi: c.european_aqi ?? 0,
-      time: c.time,
+      time: c.time ?? "",
     } as CurrentAQ,
     hourly: {
-      time: json.hourly.time ?? [],
-      pm2_5: json.hourly.pm2_5 ?? [],
-      pm10: json.hourly.pm10 ?? [],
-      us_aqi: json.hourly.us_aqi ?? [],
-      nitrogen_dioxide: json.hourly.nitrogen_dioxide ?? [],
-      ozone: json.hourly.ozone ?? [],
+      time: h.time ?? [],
+      pm2_5: h.pm2_5 ?? [],
+      pm10: h.pm10 ?? [],
+      us_aqi: h.us_aqi ?? [],
+      nitrogen_dioxide: h.nitrogen_dioxide ?? [],
+      ozone: h.ozone ?? [],
     } as HourlyAQ,
   };
 
@@ -215,6 +278,9 @@ export async function fetchAirQuality(lat: number, lon: number): Promise<{ curre
   return result;
 }
 
+/**
+ * Fetches current weather metrics and 48-hour wind speeds (`Asia/Kolkata`) from Open-Meteo.
+ */
 export async function fetchWeather(
   lat: number,
   lon: number
@@ -239,8 +305,8 @@ export async function fetchWeather(
   });
   if (!res.ok) throw new Error(`Weather fetch failed: ${res.status}`);
 
-  const json = await res.json();
-  const c = json.current;
+  const json = (await res.json()) as WeatherApiPayload;
+  const c = json.current ?? {};
 
   const result = {
     current: {
@@ -249,16 +315,18 @@ export async function fetchWeather(
       wind_speed_10m: c.wind_speed_10m ?? 0,
       wind_direction_10m: c.wind_direction_10m ?? 0,
       precipitation: c.precipitation ?? 0,
-      time: c.time,
+      time: c.time ?? "",
     },
-    hourlyWind: (json.hourly?.wind_speed_10m as number[] | undefined) ?? [],
+    hourlyWind: json.hourly?.wind_speed_10m ?? [],
   };
 
   cacheSet(cacheKey, result);
   return result;
 }
 
-/** Resolves either city name or coordinates to a GeoLocation object. */
+/**
+ * Resolves either city/state text queries or raw coordinates into a canonical `GeoLocation` object.
+ */
 export async function resolveIndianLocation(params: {
   city?: string;
   lat?: number;
@@ -310,6 +378,9 @@ export async function resolveIndianLocation(params: {
   return results[0] ?? null;
 }
 
+/**
+ * Fetches live Open-Meteo air quality and weather telemetry in parallel and attaches IST timestamp.
+ */
 export async function fetchFullAQData(lat: number, lon: number, location: GeoLocation): Promise<AQResponse> {
   const [aqData, wxData] = await Promise.all([
     fetchAirQuality(lat, lon),

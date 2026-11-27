@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { memo, useState, useRef, useEffect, useCallback } from "react";
 import type { ChatMessage } from "@/lib/types";
 
 interface ChatPanelProps {
@@ -21,7 +21,11 @@ const QUICK_QUESTIONS = [
   "How to reduce cooking PM2.5?",
 ];
 
-export default function ChatPanel({
+/**
+ * Accessible modal chat drawer (`role="dialog"`, `aria-modal="true"`, Tab focus trap,
+ * Escape close, and `aria-live="polite"` transcript) grounded in active city telemetry.
+ */
+const ChatPanel = memo(function ChatPanel({
   messages,
   loading,
   error,
@@ -39,30 +43,42 @@ export default function ChatPanel({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  // Focus trap: keep keyboard focus inside the chat panel while it's open
-  const handleKeyDownPanel = useCallback((e: React.KeyboardEvent) => {
-    if (e.key !== "Tab" || !panelRef.current) return;
-    const focusable = panelRef.current.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (e.shiftKey) {
-      if (document.activeElement === first) {
+  // Focus trap + Escape-to-close for modal accessibility
+  const handleKeyDownPanel = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === "Escape") {
         e.preventDefault();
-        last?.focus();
+        onClose();
+        return;
       }
-    } else {
-      if (document.activeElement === last) {
-        e.preventDefault();
-        first?.focus();
+      if (e.key !== "Tab" || !panelRef.current) return;
+      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
       }
-    }
-  }, []);
+    },
+    [onClose]
+  );
 
-  // Auto-focus the close button when panel opens
+  // Move focus into dialog on open and restore prior focus on unmount
   useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     firstFocusableRef.current?.focus();
+    return () => {
+      previouslyFocused?.focus?.();
+    };
   }, []);
 
   const handleSend = () => {
@@ -93,16 +109,16 @@ export default function ChatPanel({
         <div className="flex items-center gap-2.5">
           <div className="relative">
             <span className="text-xl" aria-hidden="true">🌿</span>
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-500 rounded-full border border-white animate-pulse" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-500 rounded-full border border-white animate-pulse" aria-hidden="true" />
           </div>
           <div>
             <div className="font-bold text-slate-900 text-sm leading-none">VayuMitra Chat</div>
-            <div className="text-[10px] text-slate-500 mt-0.5 font-medium">
+            <div className="text-[10px] text-slate-600 mt-0.5 font-medium">
               {hasContext ? "Plan context loaded" : "Live AQI active"}
             </div>
           </div>
           {!hasContext && (
-            <span className="text-[10px] text-amber-800 bg-amber-100 border border-amber-200 rounded-full px-2 py-0.5 font-semibold">
+            <span className="text-[10px] text-amber-900 bg-amber-100 border border-amber-200 rounded-full px-2 py-0.5 font-semibold">
               No plan yet
             </span>
           )}
@@ -111,19 +127,19 @@ export default function ChatPanel({
           <button
             type="button"
             onClick={onClear}
-            className="text-xs text-slate-500 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-white transition-colors"
+            className="text-xs text-slate-600 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-white transition-colors"
             aria-label="Clear chat history"
           >
-            🗑
+            <span aria-hidden="true">🗑</span>
           </button>
           <button
             ref={firstFocusableRef}
             type="button"
             onClick={onClose}
-            className="text-sm text-slate-500 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-white transition-colors font-bold"
+            className="text-sm text-slate-600 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-white transition-colors font-bold"
             aria-label="Close chat assistant"
           >
-            ✕
+            <span aria-hidden="true">✕</span>
           </button>
         </div>
       </div>
@@ -138,7 +154,10 @@ export default function ChatPanel({
         {messages.map((msg, i) => (
           <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} animate-fade-in`}>
             {msg.role !== "user" && (
-              <div className="w-7 h-7 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-xs mr-2 mt-0.5 shrink-0">
+              <div
+                className="w-7 h-7 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-xs mr-2 mt-0.5 shrink-0"
+                aria-hidden="true"
+              >
                 🌿
               </div>
             )}
@@ -149,10 +168,14 @@ export default function ChatPanel({
                   : "bg-white border border-slate-200/90 text-slate-800 rounded-bl-sm shadow-2xs"
               }`}
             >
+              <span className="sr-only">{msg.role === "user" ? "You: " : "VayuMitra: "}</span>
               {msg.content}
             </div>
             {msg.role === "user" && (
-              <div className="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center text-xs ml-2 mt-0.5 shrink-0">
+              <div
+                className="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center text-xs ml-2 mt-0.5 shrink-0"
+                aria-hidden="true"
+              >
                 👤
               </div>
             )}
@@ -160,11 +183,14 @@ export default function ChatPanel({
         ))}
 
         {loading && (
-          <div className="flex justify-start animate-fade-in">
-            <div className="w-7 h-7 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-xs mr-2 mt-0.5">
+          <div className="flex justify-start animate-fade-in" aria-label="VayuMitra is typing">
+            <div
+              className="w-7 h-7 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-xs mr-2 mt-0.5"
+              aria-hidden="true"
+            >
               🌿
             </div>
-            <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-1.5 shadow-2xs">
+            <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-1.5 shadow-2xs" aria-hidden="true">
               <span className="typing-dot" />
               <span className="typing-dot" />
               <span className="typing-dot" />
@@ -173,7 +199,7 @@ export default function ChatPanel({
         )}
 
         {error && (
-          <div className="text-xs text-rose-700 text-center py-1.5 bg-rose-50 border border-rose-200 rounded-xl px-3" role="alert">
+          <div className="text-xs text-rose-800 text-center py-1.5 bg-rose-50 border border-rose-200 rounded-xl px-3" role="alert">
             {error}
           </div>
         )}
@@ -189,7 +215,7 @@ export default function ChatPanel({
             type="button"
             onClick={() => onSend(q)}
             disabled={loading}
-            className="text-[11px] bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200 rounded-full px-2.5 py-1 transition-all disabled:opacity-50 font-medium"
+            className="text-[11px] bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200 rounded-full px-2.5 py-1 transition-colors disabled:opacity-50 font-medium"
           >
             {q}
           </button>
@@ -206,21 +232,25 @@ export default function ChatPanel({
             placeholder="Ask about today's air quality…"
             rows={2}
             disabled={loading}
-            className="flex-1 resize-none rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400 focus:bg-white disabled:opacity-50 transition-all"
+            className="flex-1 resize-none rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400 focus:bg-white disabled:opacity-50 transition-colors"
             aria-label="Chat message input"
           />
           <button
             type="button"
             onClick={handleSend}
             disabled={loading || !input.trim()}
-            className="self-end bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+            className="self-end bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
             aria-label="Send message"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
           </button>
         </div>
-        <div className="text-[10px] text-slate-400 mt-1.5 text-center">Enter to send · Shift+Enter for new line</div>
+        <div className="text-[10px] text-slate-600 mt-1.5 text-center">Enter to send · Shift+Enter for new line</div>
       </div>
     </section>
   );
-}
+});
+
+export default ChatPanel;

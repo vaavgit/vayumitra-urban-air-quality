@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { memo, type CSSProperties } from "react";
 import { MonumentBackdrop, resolveCityLandmark, type RegionBiome } from "@/components/CityLandmarks";
 
 interface CityAtmosphereProps {
@@ -65,6 +67,10 @@ const MOTES = Array.from({ length: 34 }, (_, i) => ({
   duration: (7 + (i % 4)).toFixed(1),
 }));
 
+/**
+ * Derives dynamic sky photography, atmospheric mist tint, wind streamlines, and dust mote
+ * density from the active CPCB AQI category.
+ */
 export function getAtmosphereTheme(category?: string, aqi = 0): AtmosphereTheme {
   switch (category) {
     case "Good":
@@ -182,40 +188,50 @@ export function getAtmosphereTheme(category?: string, aqi = 0): AtmosphereTheme 
   }
 }
 
-export default function CityAtmosphere({ cityName, stateName, aqi = 0, category, windSpeed = 8 }: CityAtmosphereProps) {
+/**
+ * Full-bleed decorative sky, monument silhouette, mist, wind, and PM2.5 mote backdrop
+ * pinned on its own compositor layer for smooth 60fps scrolling.
+ */
+const CityAtmosphere = memo(function CityAtmosphere({
+  cityName,
+  stateName,
+  aqi = 0,
+  category,
+  windSpeed = 8,
+}: CityAtmosphereProps) {
   const theme = getAtmosphereTheme(category, aqi);
   const landmark = resolveCityLandmark(cityName, stateName);
   const biomeStyle = BIOME_PALETTE[landmark.biome];
   const isPollutedAir = category === "Poor" || category === "Very Poor" || category === "Severe" || aqi > 200;
   const monumentStroke = isPollutedAir ? theme.buildingInk : biomeStyle.ink;
   const windSeconds = `${Math.max(3.5, Math.min(11, 18 - windSpeed * 0.7)).toFixed(1)}s`;
+  const windStyle: CSSProperties & { "--wind-dur": string } = {
+    opacity: theme.breezeOpacity,
+    "--wind-dur": windSeconds,
+  };
 
   return (
     <div
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#faf8f5]"
       aria-hidden="true"
-      style={{ willChange: "transform", transform: "translateZ(0)" }}
+      style={{ willChange: "transform", transform: "translate3d(0, 0, 0)" }}
     >
-      {/* Painterly Cloud & Dust Photography Texture (with slow organic sky drift) */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         src={theme.imageSrc}
         alt=""
-        className="animate-sky-pan absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 select-none"
-        style={{ opacity: theme.imageOpacity, willChange: "transform" }}
-        decoding="async"
-        fetchPriority="high"
+        fill
+        priority
+        sizes="100vw"
+        className="animate-sky-pan object-cover object-center transition-opacity duration-700 select-none"
+        style={{ opacity: theme.imageOpacity }}
       />
 
-      {/* Soft Top Daylight Readability Gradient */}
-      <div className="absolute inset-0 transition-all duration-700" style={{ background: theme.topWash }} />
+      <div className="absolute inset-0 transition-opacity duration-700" style={{ background: theme.topWash }} />
 
-      {/* Subtle Regional Biome Horizon Tint (Alpine, Coastal, Desert, Lush Northeast, Deccan, Riverine) */}
       {!isPollutedAir && (
-        <div className="absolute inset-0 transition-all duration-700" style={{ background: biomeStyle.wash }} />
+        <div className="absolute inset-0 transition-opacity duration-700" style={{ background: biomeStyle.wash }} />
       )}
 
-      {/* Monumental Architectural City / State Building Illustration spanning hero & frosted cards */}
       <div
         className="absolute inset-x-0 top-0 flex justify-center transition-opacity duration-700"
         style={{
@@ -224,14 +240,13 @@ export default function CityAtmosphere({ cityName, stateName, aqi = 0, category,
         }}
       >
         <div
-          className="w-[min(96vw,740px)] h-[min(92vh,700px)] transition-all duration-700"
+          className="w-[min(96vw,740px)] h-[min(92vh,700px)] transition-opacity duration-700"
           style={{ opacity: theme.buildingOpacity }}
         >
           <MonumentBackdrop city={cityName} stateName={stateName} stroke={monumentStroke} strokeWidth={1.35} />
         </div>
       </div>
 
-      {/* Subtle Secondary Side-Margin Horizon Silhouette on Ultra-Wide Screens */}
       <div
         className="hidden 2xl:flex items-end justify-between absolute inset-x-0 bottom-8 px-10 transition-opacity duration-700"
         style={{ opacity: theme.buildingOpacity * 0.55 }}
@@ -244,25 +259,23 @@ export default function CityAtmosphere({ cityName, stateName, aqi = 0, category,
         </div>
       </div>
 
-      {/* Animated Atmospheric Mist Veils sweeping smoothly across cloud banks */}
       <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: theme.mistOpacity }}>
         <div
           className="animate-smog-a absolute -left-24 bottom-0 w-[620px] h-[360px] rounded-full blur-2xl"
-          style={{ background: `radial-gradient(circle, ${theme.mistColorA}, transparent 70%)`, willChange: "transform" }}
+          style={{ background: `radial-gradient(circle, ${theme.mistColorA}, transparent 70%)` }}
         />
         <div
           className="animate-smog-b absolute -right-24 bottom-8 w-[640px] h-[380px] rounded-full blur-2xl"
-          style={{ background: `radial-gradient(circle, ${theme.mistColorB}, transparent 70%)`, willChange: "transform" }}
+          style={{ background: `radial-gradient(circle, ${theme.mistColorB}, transparent 70%)` }}
         />
       </div>
 
-      {/* Flowing Wind Streamlines during Good/Satisfactory clean air */}
       {theme.breezeOpacity > 0 && (
         <svg
           viewBox="0 0 1440 520"
           preserveAspectRatio="xMidYMid slice"
           className="absolute inset-x-0 top-14 w-full h-[520px] transition-opacity duration-700"
-          style={{ opacity: theme.breezeOpacity, ["--wind-dur" as string]: windSeconds }}
+          style={windStyle}
         >
           <path
             className="animate-breeze"
@@ -286,7 +299,6 @@ export default function CityAtmosphere({ cityName, stateName, aqi = 0, category,
         </svg>
       )}
 
-      {/* Drifting Dust / PM2.5 Motes in haze and smog conditions */}
       {theme.moteCount > 0 && (
         <div className="absolute inset-0">
           {MOTES.slice(0, theme.moteCount).map((m, i) => (
@@ -308,4 +320,6 @@ export default function CityAtmosphere({ cityName, stateName, aqi = 0, category,
       )}
     </div>
   );
-}
+});
+
+export default CityAtmosphere;

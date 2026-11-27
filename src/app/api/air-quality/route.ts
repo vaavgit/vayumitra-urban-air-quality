@@ -4,17 +4,22 @@ import { calculateCPCBNAQI } from "@/lib/aqi/cpcbNaqi";
 import { findDiurnalWindows } from "@/lib/aqi/diurnalWindow";
 import { CityQuerySchema } from "@/lib/validation";
 import { createRateLimiter, getClientIP } from "@/lib/rateLimit";
+import { enforceRateLimit } from "@/lib/apiHelpers";
 
 const checkRateLimit = createRateLimiter(20, 60_000);
 
-export async function GET(req: NextRequest) {
-  const ip = getClientIP(req);
-  if (!checkRateLimit(ip)) {
-    return NextResponse.json(
-      { error: "Rate limit exceeded. Please wait 1 minute." },
-      { status: 429 }
-    );
-  }
+/**
+ * Retrieves real-time CPCB National AQI, pollutant concentrations, weather telemetry,
+ * and upcoming 48-hour clean diurnal windows for an Indian city or coordinate pair.
+ */
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  const limited = enforceRateLimit(
+    req,
+    checkRateLimit,
+    getClientIP,
+    "Rate limit exceeded. Please wait 1 minute."
+  );
+  if (limited) return limited;
 
   const { searchParams } = req.nextUrl;
   const rawQuery = {
@@ -35,7 +40,7 @@ export async function GET(req: NextRequest) {
     const location = await resolveIndianLocation(parsed.data);
     if (!location) {
       return NextResponse.json(
-        { error: `City "${parsed.data.city}" not found in India. Try another spelling.` },
+        { error: "City not found in India. Try another spelling or nearby major city." },
         { status: 404 }
       );
     }

@@ -119,6 +119,10 @@ function getHealthMessage(category: CPCBCategory, hasAsthma: boolean = false): s
   return messages[category];
 }
 
+/**
+ * Computes CPCB Indian National Air Quality Index (NAQI) from pollutant concentrations.
+ * Returns overall AQI (max sub-index), CPCB category, dominant pollutant, and tailored health advisory.
+ */
 export function calculateCPCBNAQI(params: {
   pm2_5: number;
   pm10: number;

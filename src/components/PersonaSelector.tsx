@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type { PersonaConfig, Persona } from "@/lib/types";
 
 interface PersonaSelectorProps {
@@ -77,7 +78,11 @@ const EVALUATOR_PRESETS: Array<{ label: string; city: string; emoji: string; per
   },
 ];
 
-export default function PersonaSelector({ onSelect, selected, onPresetLoad }: PersonaSelectorProps) {
+/**
+ * Interactive persona and household lifestyle configurator with 1-click evaluator presets
+ * (`Delhi Commuter`, `Mumbai Family`, `Patna Senior`, `Bengaluru RWA`).
+ */
+const PersonaSelector = memo(function PersonaSelector({ onSelect, selected, onPresetLoad }: PersonaSelectorProps) {
   const handlePersonaClick = (p: (typeof PERSONAS)[0]) => {
     onSelect({ type: p.type, ...p.defaults });
   };
@@ -88,13 +93,13 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
   };
 
   return (
-    <section aria-label="Persona Selector" className="space-y-4">
+    <div className="space-y-4">
       {/* Evaluator Presets */}
       <div className="rounded-2xl border border-amber-200/90 bg-amber-50/80 backdrop-blur-md p-4 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <span className="text-base" aria-hidden="true">🎯</span>
           <span className="text-sm font-bold text-amber-950">1-Click Evaluator Presets</span>
-          <span className="text-xs text-amber-800/80 font-normal">— loads city telemetry + tailored action plan</span>
+          <span className="text-xs text-amber-900 font-normal">— loads city telemetry + tailored action plan</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {EVALUATOR_PRESETS.map((p) => (
@@ -102,18 +107,18 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
               key={p.label}
               type="button"
               onClick={() => onPresetLoad(p.city, p.persona)}
-              className="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl border border-amber-300 bg-white/90 text-amber-950 hover:bg-amber-100 hover:border-amber-400 transition-all hover:scale-[1.02] active:scale-95 shadow-2xs"
+              className="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl border border-amber-300 bg-white/90 text-amber-950 hover:bg-amber-100 hover:border-amber-400 transition-transform hover:scale-[1.02] active:scale-95 shadow-2xs"
               aria-label={`Load preset: ${p.label}`}
             >
               <span aria-hidden="true">{p.emoji}</span>
-              {p.label}
+              <span>{p.label}</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* Persona Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3" role="group" aria-label="Household profile types">
         {PERSONAS.map((p) => {
           const isSelected = selected?.type === p.type;
           return (
@@ -121,7 +126,7 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
               key={p.type}
               type="button"
               onClick={() => handlePersonaClick(p)}
-              className={`relative w-full text-left rounded-2xl border p-4 transition-all duration-200 bg-gradient-to-br ${p.tint} backdrop-blur-md ${
+              className={`relative w-full text-left rounded-2xl border p-4 transition-colors duration-200 bg-gradient-to-br ${p.tint} backdrop-blur-md ${
                 isSelected
                   ? "border-slate-900 ring-2 ring-slate-900/10 shadow-md"
                   : "border-slate-200/90 hover:border-slate-400 hover:shadow-sm"
@@ -134,7 +139,13 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
               <div className="text-xs text-slate-600 leading-snug">{p.desc}</div>
               {isSelected && (
                 <div className="mt-2.5 flex items-center gap-1 text-slate-900 text-xs font-bold">
-                  <svg className="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                  <svg className="w-3.5 h-3.5 text-emerald-700" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                    <path
+                      fillRule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
                   Selected
                 </div>
               )}
@@ -146,14 +157,21 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
       {/* Customize Profile Form */}
       {selected && (
         <div className="glass-card p-5 animate-fade-in">
-          <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-            <svg className="w-3.5 h-3.5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+          <div className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-4 flex items-center gap-2">
+            <svg className="w-3.5 h-3.5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+              />
+            </svg>
             Customize Household &amp; Lifestyle
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs text-slate-600 font-semibold">Commute mode</span>
+              <span className="text-xs text-slate-700 font-semibold">Commute mode</span>
               <select
                 value={selected.commuteMode || (selected.type === "senior" ? "none" : "car")}
                 onChange={(e) => handleFieldChange("commuteMode", e.target.value)}
@@ -172,7 +190,7 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
 
             {selected.commuteMode !== "none" && (
               <label className="flex flex-col gap-1.5">
-                <span className="text-xs text-slate-600 font-semibold">One-way distance (km)</span>
+                <span className="text-xs text-slate-700 font-semibold">One-way distance (km)</span>
                 <input
                   type="number"
                   min="1"
@@ -186,7 +204,7 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
             )}
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs text-slate-600 font-semibold">Home size (sq ft)</span>
+              <span className="text-xs text-slate-700 font-semibold">Home size (sq ft)</span>
               <input
                 type="number"
                 min="100"
@@ -199,7 +217,7 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs text-slate-600 font-semibold">No. of rooms</span>
+              <span className="text-xs text-slate-700 font-semibold">No. of rooms</span>
               <input
                 type="number"
                 min="1"
@@ -212,7 +230,7 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
             </label>
 
             <div className="flex flex-col gap-2 col-span-2 md:col-span-2">
-              <span className="text-xs text-slate-600 font-semibold">Household sensitivities &amp; equipment</span>
+              <span className="text-xs text-slate-700 font-semibold">Household sensitivities &amp; equipment</span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {[
                   { key: "hasYoungChildren", label: "Young children", icon: "👶" },
@@ -224,7 +242,7 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
                   return (
                     <label key={key} className="flex items-center gap-2.5 text-sm text-slate-800 cursor-pointer group select-none">
                       <div
-                        className={`relative w-4 h-4 rounded border flex items-center justify-center transition-all group-focus-within:ring-2 group-focus-within:ring-slate-900/25 ${
+                        className={`relative w-4 h-4 rounded border flex items-center justify-center transition-colors group-focus-within:ring-2 group-focus-within:ring-slate-900/35 ${
                           checked ? "bg-slate-900 border-slate-900" : "bg-white border-slate-300 group-hover:border-slate-500"
                         }`}
                       >
@@ -235,7 +253,13 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
                           className="sr-only"
                         />
                         {checked && (
-                          <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                          <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                            <path
+                              fillRule="evenodd"
+                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
                         )}
                       </div>
                       <span aria-hidden="true">{icon}</span>
@@ -248,6 +272,8 @@ export default function PersonaSelector({ onSelect, selected, onPresetLoad }: Pe
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
-}
+});
+
+export default PersonaSelector;

@@ -2,14 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { geocodeCity } from "@/lib/aqi/providers/openMeteo";
 import { GeocodeSuggestSchema } from "@/lib/validation";
 import { createRateLimiter, getClientIP } from "@/lib/rateLimit";
+import { enforceRateLimit } from "@/lib/apiHelpers";
 
 const checkRateLimit = createRateLimiter(30, 60_000);
 
-export async function GET(req: NextRequest) {
-  const ip = getClientIP(req);
-  if (!checkRateLimit(ip)) {
-    return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429 });
-  }
+/**
+ * Autocomplete endpoint resolving partial Indian city and state queries
+ * against canonical Indian capitals and Open-Meteo Geocoding API (`countryCode=IN`).
+ */
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  const limited = enforceRateLimit(req, checkRateLimit, getClientIP);
+  if (limited) return limited;
 
   const parsed = GeocodeSuggestSchema.safeParse({
     q: req.nextUrl.searchParams.get("q") || "",

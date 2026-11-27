@@ -9,8 +9,10 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     coverage: {
+      provider: "v8",
       reporter: ["text", "lcov"],
-      include: ["src/lib/**/*.ts"],
+      include: ["src/lib/**/*.ts", "src/hooks/**/*.ts", "src/app/api/**/*.ts"],
+      exclude: ["**/__tests__/**", "**/types.ts"],
     },
   },
   resolve: {
