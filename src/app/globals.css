@@ -31,11 +31,15 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Smooth momentum scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
   }
 
   body {
     background: var(--brand-bg);
     color: var(--brand-text);
+    /* Prevent scroll jank from layout recalc */
+    overflow-x: hidden;
   }
 
   select option {
@@ -71,6 +75,10 @@
     box-shadow:
       0 18px 45px -18px rgba(15, 23, 42, 0.14),
       0 2px 6px rgba(15, 23, 42, 0.05);
+    /* Promote to GPU layer so backdrop-filter doesn't repaint on scroll */
+    will-change: transform;
+    transform: translateZ(0);
+    contain: layout style;
   }
 
   .gradient-text {
@@ -137,10 +145,10 @@
 .animate-fade-in    { animation: fadeIn 0.35s ease both; }
 .animate-slide-up   { animation: slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .animate-float      { animation: float 3.6s ease-in-out infinite; }
-.animate-sky-pan    { animation: skyPan 28s ease-in-out infinite; }
-.animate-smog-a     { animation: smogDriftA 18s ease-in-out infinite; }
-.animate-smog-b     { animation: smogDriftB 24s ease-in-out infinite; }
-.animate-mote       { animation: moteDrift 8s ease-in-out infinite; }
+.animate-sky-pan    { animation: skyPan 28s ease-in-out infinite; will-change: transform; transform: translateZ(0); }
+.animate-smog-a     { animation: smogDriftA 18s ease-in-out infinite; will-change: transform; transform: translateZ(0); }
+.animate-smog-b     { animation: smogDriftB 24s ease-in-out infinite; will-change: transform; transform: translateZ(0); }
+.animate-mote       { animation: moteDrift 8s ease-in-out infinite; will-change: transform, opacity; transform: translateZ(0); }
 .animate-line-draw  {
   stroke-dasharray: 1800;
   animation: line-draw 1.25s ease-out forwards;
@@ -192,3 +200,35 @@
 ::-webkit-scrollbar-track { background: #f1f5f9; }
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ─── Scroll Performance ─── */
+
+/* Isolate fixed background from scroll layers */
+.atmosphere-layer {
+  contain: strict;
+}
+
+/* Keep below-fold sections from triggering unnecessary paint */
+.content-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 500px;
+}
+
+/* Reduce paint area for card hover transitions */
+.card-hover {
+  will-change: box-shadow, transform;
+  transform: translateZ(0);
+}
+
+/* Smooth overscroll behavior */
+html {
+  overscroll-behavior: none;
+}
+
+/* Ensure transition animations run on compositor thread */
+.transition-opacity {
+  will-change: opacity;
+}
+.transition-all {
+  will-change: transform, opacity;
+}

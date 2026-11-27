@@ -194,6 +194,7 @@ export default function CityAtmosphere({ cityName, stateName, aqi = 0, category,
     <div
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#faf8f5]"
       aria-hidden="true"
+      style={{ willChange: "transform", transform: "translateZ(0)" }}
     >
       {/* Painterly Cloud & Dust Photography Texture (with slow organic sky drift) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -201,7 +202,9 @@ export default function CityAtmosphere({ cityName, stateName, aqi = 0, category,
         src={theme.imageSrc}
         alt=""
         className="animate-sky-pan absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 select-none"
-        style={{ opacity: theme.imageOpacity }}
+        style={{ opacity: theme.imageOpacity, willChange: "transform" }}
+        decoding="async"
+        fetchPriority="high"
       />
 
       {/* Soft Top Daylight Readability Gradient */}
@@ -244,12 +247,12 @@ export default function CityAtmosphere({ cityName, stateName, aqi = 0, category,
       {/* Animated Atmospheric Mist Veils sweeping smoothly across cloud banks */}
       <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: theme.mistOpacity }}>
         <div
-          className="animate-smog-a absolute -left-24 bottom-0 w-[620px] h-[360px] rounded-full blur-3xl"
-          style={{ background: `radial-gradient(circle, ${theme.mistColorA}, transparent 70%)` }}
+          className="animate-smog-a absolute -left-24 bottom-0 w-[620px] h-[360px] rounded-full blur-2xl"
+          style={{ background: `radial-gradient(circle, ${theme.mistColorA}, transparent 70%)`, willChange: "transform" }}
         />
         <div
-          className="animate-smog-b absolute -right-24 bottom-8 w-[640px] h-[380px] rounded-full blur-3xl"
-          style={{ background: `radial-gradient(circle, ${theme.mistColorB}, transparent 70%)` }}
+          className="animate-smog-b absolute -right-24 bottom-8 w-[640px] h-[380px] rounded-full blur-2xl"
+          style={{ background: `radial-gradient(circle, ${theme.mistColorB}, transparent 70%)`, willChange: "transform" }}
         />
       </div>
 
