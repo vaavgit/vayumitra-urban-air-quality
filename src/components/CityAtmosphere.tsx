@@ -1,13 +1,45 @@
 "use client";
 
-import { MonumentBackdrop } from "@/components/CityLandmarks";
+import { MonumentBackdrop, resolveCityLandmark, type RegionBiome } from "@/components/CityLandmarks";
 
 interface CityAtmosphereProps {
   cityName: string;
+  stateName?: string;
   aqi?: number;
   category?: string;
   windSpeed?: number;
 }
+
+const BIOME_PALETTE: Record<RegionBiome, { ink: string; wash: string }> = {
+  himalayan: {
+    ink: "#1e3a4c",
+    wash: "radial-gradient(ellipse 85% 55% at 50% 18%, rgba(219, 234, 254, 0.34), transparent 72%)",
+  },
+  coastal: {
+    ink: "#134e4a",
+    wash: "radial-gradient(ellipse 85% 55% at 50% 20%, rgba(204, 251, 241, 0.30), transparent 72%)",
+  },
+  desert: {
+    ink: "#7c2d12",
+    wash: "radial-gradient(ellipse 85% 55% at 50% 20%, rgba(254, 215, 170, 0.28), transparent 72%)",
+  },
+  northeast: {
+    ink: "#14532d",
+    wash: "radial-gradient(ellipse 85% 55% at 50% 18%, rgba(209, 250, 229, 0.30), transparent 72%)",
+  },
+  riverine: {
+    ink: "#44403c",
+    wash: "radial-gradient(ellipse 85% 55% at 50% 20%, rgba(254, 243, 199, 0.24), transparent 72%)",
+  },
+  deccan: {
+    ink: "#334155",
+    wash: "radial-gradient(ellipse 85% 55% at 50% 20%, rgba(226, 232, 240, 0.26), transparent 72%)",
+  },
+  metro: {
+    ink: "#334155",
+    wash: "radial-gradient(ellipse 85% 55% at 50% 20%, rgba(241, 245, 249, 0.22), transparent 72%)",
+  },
+};
 
 export interface AtmosphereTheme {
   imageSrc: string;
@@ -150,8 +182,12 @@ export function getAtmosphereTheme(category?: string, aqi = 0): AtmosphereTheme 
   }
 }
 
-export default function CityAtmosphere({ cityName, aqi = 0, category, windSpeed = 8 }: CityAtmosphereProps) {
+export default function CityAtmosphere({ cityName, stateName, aqi = 0, category, windSpeed = 8 }: CityAtmosphereProps) {
   const theme = getAtmosphereTheme(category, aqi);
+  const landmark = resolveCityLandmark(cityName, stateName);
+  const biomeStyle = BIOME_PALETTE[landmark.biome];
+  const isPollutedAir = category === "Poor" || category === "Very Poor" || category === "Severe" || aqi > 200;
+  const monumentStroke = isPollutedAir ? theme.buildingInk : biomeStyle.ink;
   const windSeconds = `${Math.max(3.5, Math.min(11, 18 - windSpeed * 0.7)).toFixed(1)}s`;
 
   return (
@@ -171,19 +207,24 @@ export default function CityAtmosphere({ cityName, aqi = 0, category, windSpeed 
       {/* Soft Top Daylight Readability Gradient */}
       <div className="absolute inset-0 transition-all duration-700" style={{ background: theme.topWash }} />
 
-      {/* Monumental Architectural City Building Illustration spanning hero & frosted cards */}
+      {/* Subtle Regional Biome Horizon Tint (Alpine, Coastal, Desert, Lush Northeast, Deccan, Riverine) */}
+      {!isPollutedAir && (
+        <div className="absolute inset-0 transition-all duration-700" style={{ background: biomeStyle.wash }} />
+      )}
+
+      {/* Monumental Architectural City / State Building Illustration spanning hero & frosted cards */}
       <div
-        className="absolute inset-x-0 top-4 sm:top-2 flex justify-center transition-opacity duration-700"
+        className="absolute inset-x-0 top-0 flex justify-center transition-opacity duration-700"
         style={{
-          maskImage: "linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,1) 16%, rgba(0,0,0,0.9) 82%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,1) 16%, rgba(0,0,0,0.9) 82%, transparent 100%)",
+          maskImage: "linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,1) 16%, rgba(0,0,0,0.9) 82%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,1) 16%, rgba(0,0,0,0.9) 82%, transparent 100%)",
         }}
       >
         <div
           className="w-[min(96vw,740px)] h-[min(92vh,700px)] transition-all duration-700"
           style={{ opacity: theme.buildingOpacity }}
         >
-          <MonumentBackdrop city={cityName} stroke={theme.buildingInk} strokeWidth={1.35} />
+          <MonumentBackdrop city={cityName} stateName={stateName} stroke={monumentStroke} strokeWidth={1.35} />
         </div>
       </div>
 
@@ -193,10 +234,10 @@ export default function CityAtmosphere({ cityName, aqi = 0, category, windSpeed 
         style={{ opacity: theme.buildingOpacity * 0.55 }}
       >
         <div className="w-72 h-56">
-          <MonumentBackdrop city={cityName} stroke={theme.buildingInk} strokeWidth={1.15} />
+          <MonumentBackdrop city={cityName} stateName={stateName} stroke={monumentStroke} strokeWidth={1.15} />
         </div>
         <div className="w-72 h-56 scale-x-[-1]">
-          <MonumentBackdrop city={cityName} stroke={theme.buildingInk} strokeWidth={1.15} />
+          <MonumentBackdrop city={cityName} stateName={stateName} stroke={monumentStroke} strokeWidth={1.15} />
         </div>
       </div>
 

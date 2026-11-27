@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from "react";
-import CityAtmosphere, { getAtmosphereTheme } from "@/components/CityAtmosphere";
-import { CITY_LANDMARKS, LandmarkIcon, QUICK_CITY_ORDER, resolveCityLandmark } from "@/components/CityLandmarks";
+import CityAtmosphere from "@/components/CityAtmosphere";
+import { CITY_LANDMARKS, LandmarkIcon, QUICK_CITY_ORDER } from "@/components/CityLandmarks";
 import AQIDashboard from "@/components/AQIDashboard";
 import PM25Chart from "@/components/PM25Chart";
 import PersonaSelector from "@/components/PersonaSelector";
@@ -29,6 +29,7 @@ export default function HomePage() {
   const [lang, setLang] = useState<"en" | "hi">("en");
   const [showChat, setShowChat] = useState(false);
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   const planSectionRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
@@ -44,10 +45,17 @@ export default function HomePage() {
   const { result: planResult, loading: planLoading, error: planError, generatePlan } = usePlan();
   const { messages, loading: chatLoading, error: chatError, sendMessage, clearChat } = useChat();
 
-  // Auto-load live Delhi telemetry on initial page mount
+  // Auto-load live Delhi telemetry on initial page mount + blend sticky header seamlessly at scroll 0
   useEffect(() => {
     void fetchByCity("Delhi");
   }, [fetchByCity]);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 14);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Dismiss autocomplete when clicking outside search bar
   useEffect(() => {
@@ -105,7 +113,7 @@ export default function HomePage() {
       if (selectedSuggestion) {
         setCityInput(selectedSuggestion.name);
         setActiveCity(selectedSuggestion.name);
-        void fetchByLocation(selectedSuggestion.latitude, selectedSuggestion.longitude);
+        void fetchByLocation(selectedSuggestion.latitude, selectedSuggestion.longitude, selectedSuggestion.displayName);
         return;
       }
       const city = cityInput.trim();
@@ -205,7 +213,6 @@ export default function HomePage() {
       heroHeadlineAccent: "Live Better",
       heroSubtitle:
         "Real-time air quality intelligence for Indian households, framed by live city weather & personalized Gemini 3.8 Flash routines.",
-      cityHeading: "Choose Your Indian City",
       cityPlaceholder: "Search any Indian city (e.g. Delhi, Varanasi, Jaipur, Pune…)",
       geoBtn: "📍 Use My Location",
       searchBtn: "Get Air Quality",
@@ -225,7 +232,6 @@ export default function HomePage() {
       heroHeadlineAccent: "बेहतर जिएं",
       heroSubtitle:
         "भारतीय परिवारों के लिए लाइव वायु गुणवत्ता विश्लेषण। Gemini 3.8 Flash और CPCB NAQI विज्ञान पर आधारित कम-उत्सर्जन दैनिक योजना।",
-      cityHeading: "अपना भारतीय शहर चुनें",
       cityPlaceholder: "किसी भी भारतीय शहर का नाम डालें (जैसे दिल्ली, वाराणसी, पटना…)",
       geoBtn: "📍 मेरी लोकेशन",
       searchBtn: "वायु गुणवत्ता देखें",
@@ -241,8 +247,6 @@ export default function HomePage() {
   }[lang];
 
   const activeDisplayCity = aqResult?.aqData.location.displayName || activeCity;
-  const activeLandmark = resolveCityLandmark(activeDisplayCity);
-  const activeAtmo = getAtmosphereTheme(aqResult?.naqi.category, aqResult?.naqi.aqi);
 
   return (
     <div className="min-h-screen text-slate-900 relative">
@@ -251,21 +255,28 @@ export default function HomePage() {
       {/* AQI-reactive animated weather & city architectural watermark backdrop */}
       <CityAtmosphere
         cityName={activeDisplayCity}
+        stateName={aqResult?.aqData.location.state}
         aqi={aqResult?.naqi.aqi}
         category={aqResult?.naqi.category}
         windSpeed={aqResult?.aqData.weather.wind_speed_10m}
       />
 
-      {/* HEADER */}
-      <header className="sticky top-0 z-30 border-b border-slate-900/10 bg-white/75 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
+      {/* HEADER — seamlessly blended into the sky at top of page; soft glass only on scroll */}
+      <header
+        className={`sticky top-0 z-30 border-b transition-all duration-300 ${
+          isScrolled
+            ? "border-slate-900/10 bg-white/75 backdrop-blur-xl shadow-2xs"
+            : "border-transparent bg-transparent"
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="text-xl animate-float inline-block shrink-0" role="img" aria-label="VayuMitra leaf icon">🌿</span>
             <div className="min-w-0">
               <h1 className="text-base sm:text-lg font-extrabold text-slate-900 leading-none tracking-tight">{t.title}</h1>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate">{t.tagline}</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-700 font-medium mt-0.5 truncate">{t.tagline}</p>
             </div>
-            <div className="hidden sm:flex items-center gap-1.5 ml-2 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            <div className="hidden sm:flex items-center gap-1.5 ml-2 bg-emerald-50/85 backdrop-blur-sm border border-emerald-200/80 px-2 py-0.5 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[10px] text-emerald-800 font-semibold">Live Telemetry</span>
             </div>
@@ -276,7 +287,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={refresh}
-                className="flex items-center gap-1.5 text-xs text-slate-700 hover:text-slate-950 border border-slate-200 hover:border-slate-300 bg-white/90 rounded-full px-3 py-1 transition-all font-medium shadow-2xs"
+                className="flex items-center gap-1.5 text-xs text-slate-800 hover:text-slate-950 border border-white/80 hover:border-slate-300 bg-white/75 backdrop-blur-md rounded-full px-3 py-1 transition-all font-medium shadow-2xs"
                 aria-label="Refresh air quality data"
               >
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -284,11 +295,11 @@ export default function HomePage() {
               </button>
             )}
 
-            <div className="flex items-center gap-0.5 bg-slate-100 border border-slate-200 rounded-full p-0.5" role="group" aria-label="Language selector">
+            <div className="flex items-center gap-0.5 bg-white/70 backdrop-blur-md border border-white/80 rounded-full p-0.5 shadow-2xs" role="group" aria-label="Language selector">
               <button
                 type="button"
                 onClick={() => setLang("en")}
-                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all ${lang === "en" ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all ${lang === "en" ? "bg-slate-900 text-white shadow-xs" : "text-slate-700 hover:text-slate-950"}`}
                 aria-pressed={lang === "en"}
               >
                 EN
@@ -296,7 +307,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setLang("hi")}
-                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all ${lang === "hi" ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all ${lang === "hi" ? "bg-slate-900 text-white shadow-xs" : "text-slate-700 hover:text-slate-950"}`}
                 aria-pressed={lang === "hi"}
               >
                 हिं
@@ -306,36 +317,20 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* HERO SECTION */}
-      <div className="relative z-10 pt-3 pb-3 px-4 text-center">
+      {/* HERO SECTION — Clean headline only; tagline subtitle sits below telemetry for maximum above-the-fold stats */}
+      <div className="relative z-10 pt-1.5 pb-1 px-4 text-center">
         <div className="max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-white/85 backdrop-blur border border-slate-200 rounded-full px-3 py-1 text-[11px] text-slate-700 font-medium mb-2 shadow-2xs">
-            <span className={`w-1.5 h-1.5 rounded-full ${activeAtmo.dotClass} animate-pulse`} />
-            <span>
-              {activeLandmark.monumentName} · {activeAtmo.label}
-            </span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mb-1 leading-tight tracking-tight">
+          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 leading-tight tracking-tight">
             {t.heroHeadlinePrefix}{" "}
             <span className="text-teal-700">{t.heroHeadlineAccent}</span>
           </h2>
-          <p className="text-slate-600 text-xs sm:text-sm max-w-xl mx-auto leading-snug">
-            {t.heroSubtitle}
-          </p>
         </div>
       </div>
 
       {/* MAIN CONTENT */}
-      <main className="max-w-6xl mx-auto px-4 pb-16 space-y-5 relative z-10">
+      <main className="max-w-6xl mx-auto px-4 pb-16 space-y-3.5 relative z-10">
         {/* Step 1: BookMyShow-Style Centered Landmark Strip + Compact Frosted Search */}
-        <section aria-label="Step 1: Choose your city" className="space-y-2.5">
-          <div className="flex items-center justify-center gap-2 text-center">
-            <div className="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0">1</div>
-            <h2 className="text-xs sm:text-sm font-bold text-slate-800">{t.cityHeading}</h2>
-            <span className="hidden sm:inline text-xs text-slate-600 font-medium">
-              · {activeLandmark.cityLabel} ({activeLandmark.monumentName})
-            </span>
-          </div>
+        <section aria-label="Step 1: Choose your city" className="space-y-2">
 
           {/* BookMyShow-style floating landmark icons (selected city highlighted in crisp slate frame) */}
           <div className="max-w-3xl mx-auto grid grid-cols-4 sm:grid-cols-8 gap-1.5 sm:gap-2">
@@ -480,6 +475,7 @@ export default function HomePage() {
             <div className="max-w-4xl mx-auto">
               <AQIDashboard
                 cityDisplayName={aqResult.aqData.location.displayName}
+                stateName={aqResult.aqData.location.state}
                 naqi={aqResult.naqi}
                 pm25={aqResult.aqData.current.pm2_5}
                 pm10={aqResult.aqData.current.pm10}
@@ -570,7 +566,10 @@ export default function HomePage() {
         </div>
 
         {/* Footer */}
-        <footer className="border-t border-slate-200/80 pt-10 mt-10">
+        <footer className="border-t border-slate-200/80 pt-8 mt-10">
+          <p className="text-center text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto mb-8 font-medium">
+            {t.heroSubtitle}
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
               <h3 className="font-bold text-slate-900 mb-3 flex items-center gap-2 text-sm">

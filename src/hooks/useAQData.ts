@@ -14,7 +14,7 @@ interface UseAQDataReturn {
   loading: boolean;
   error: string | null;
   fetchByCity: (city: string) => Promise<void>;
-  fetchByLocation: (lat: number, lon: number) => Promise<void>;
+  fetchByLocation: (lat: number, lon: number, label?: string) => Promise<void>;
   setExternalData: (result: AQResult) => void;
   refresh: () => void;
 }
@@ -51,8 +51,9 @@ export function useAQData(): UseAQDataReturn {
   );
 
   const fetchByLocation = useCallback(
-    async (lat: number, lon: number) => {
-      const fn = () => fetchData(`/api/air-quality?lat=${lat}&lon=${lon}`);
+    async (lat: number, lon: number, label?: string) => {
+      const cityParam = label ? `&city=${encodeURIComponent(label)}` : "";
+      const fn = () => fetchData(`/api/air-quality?lat=${lat}&lon=${lon}${cityParam}`);
       lastQueryRef.current = fn;
       await fn();
     },

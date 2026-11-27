@@ -1,11 +1,12 @@
 "use client";
 
 import { getAQICategoryClasses, getAQIEmoji } from "@/lib/ui-helpers";
-import { resolveCityLandmark } from "@/components/CityLandmarks";
+import { LandmarkIcon, resolveCityLandmark } from "@/components/CityLandmarks";
 import type { CPCBIndex } from "@/lib/types";
 
 interface AQIDashboardProps {
   cityDisplayName?: string;
+  stateName?: string;
   naqi: CPCBIndex;
   pm25: number;
   pm10: number;
@@ -167,6 +168,7 @@ function WeatherChip({ icon, label, hint }: { icon: string; label: string; hint?
 
 export default function AQIDashboard({
   cityDisplayName,
+  stateName,
   naqi,
   pm25,
   pm10,
@@ -182,7 +184,7 @@ export default function AQIDashboard({
   const emoji = getAQIEmoji(naqi.category);
   const cls = getAQICategoryClasses(naqi.category);
   const ringStyle = getAQIRingColor(naqi.category);
-  const landmark = resolveCityLandmark(cityDisplayName);
+  const landmark = resolveCityLandmark(cityDisplayName, stateName);
   const displayCategory = lang === "hi" ? `${naqi.category} (${HI_CATEGORY[naqi.category] || naqi.category})` : naqi.category;
   const markerLeftPct = Math.min(Math.max((naqi.aqi / 500) * 100, 1), 99);
   const dispersionHint = windSpeed >= 12 ? "Good dispersion" : windSpeed >= 6 ? "Moderate mixing" : "Low wind — traps smog";
@@ -192,10 +194,10 @@ export default function AQIDashboard({
       aria-label="Live AQI Dashboard"
       aria-live="polite"
       aria-atomic="true"
-      className="glass-card p-4 sm:p-5 animate-fade-in-up relative overflow-hidden"
+      className="glass-card p-3.5 sm:p-4 animate-fade-in-up relative overflow-hidden"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         {cityDisplayName && (
           <div className="flex items-center gap-2 flex-wrap">
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -214,14 +216,19 @@ export default function AQIDashboard({
               Refreshing…
             </span>
           )}
-          <span className="hidden sm:inline">
-            {landmark.monumentName} · {landmark.tagline}
+          <span className="inline-flex items-center gap-1.5 text-slate-600">
+            <span className="w-5 h-3.5 shrink-0 inline-block opacity-75">
+              <LandmarkIcon city={cityDisplayName || ""} stateName={stateName} stroke="#334155" strokeWidth={2} />
+            </span>
+            <span>
+              {landmark.monumentName} <span className="hidden md:inline text-slate-400">· {landmark.tagline}</span>
+            </span>
           </span>
         </div>
       </div>
 
       {/* Main AQI section */}
-      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 mb-3.5">
+      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 mb-2.5">
         <div className="flex flex-col items-center gap-1.5 shrink-0">
           <AQIRingGauge aqi={naqi.aqi} category={naqi.category} />
           <div
@@ -294,7 +301,7 @@ export default function AQIDashboard({
       </div>
 
       {/* Pollutant Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-2.5">
         <PollutantCard label="PM2.5" value={pm25} unit="µg/m³" limit={60} subLabel="24h limit: 60" barColor="bg-sky-600" />
         <PollutantCard label="PM10" value={pm10} unit="µg/m³" limit={100} subLabel="24h limit: 100" barColor="bg-indigo-600" />
         <PollutantCard label="NO₂" value={no2} unit="µg/m³" limit={80} subLabel="24h limit: 80" barColor="bg-amber-600" />
@@ -302,7 +309,7 @@ export default function AQIDashboard({
       </div>
 
       {/* Weather + Source combined compact footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-t border-slate-200/80 pt-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-t border-slate-200/80 pt-2">
         <div className="flex flex-wrap gap-2">
           <WeatherChip icon="💧" label={`Humidity ${humidity}%`} />
           <WeatherChip icon="💨" label={`Wind ${windSpeed} km/h`} hint={dispersionHint} />
