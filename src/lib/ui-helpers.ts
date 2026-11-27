@@ -7,19 +7,19 @@ export function getAQICategoryClasses(category: string): {
 } {
   switch (category) {
     case "Good":
-      return { bg: "bg-green-50", text: "text-green-900", border: "border-green-500", badge: "bg-green-700 text-white" };
+      return { bg: "bg-green-950/40", text: "text-green-200", border: "border-green-500/50", badge: "bg-green-600 text-white" };
     case "Satisfactory":
-      return { bg: "bg-lime-50", text: "text-lime-900", border: "border-lime-500", badge: "bg-lime-700 text-white" };
+      return { bg: "bg-lime-950/40", text: "text-lime-200", border: "border-lime-500/50", badge: "bg-lime-600 text-white" };
     case "Moderate":
-      return { bg: "bg-yellow-50", text: "text-yellow-900", border: "border-yellow-500", badge: "bg-yellow-400 text-gray-950" };
+      return { bg: "bg-yellow-950/40", text: "text-yellow-200", border: "border-yellow-500/50", badge: "bg-yellow-400 text-gray-950" };
     case "Poor":
-      return { bg: "bg-orange-50", text: "text-orange-900", border: "border-orange-500", badge: "bg-orange-700 text-white" };
+      return { bg: "bg-orange-950/40", text: "text-orange-200", border: "border-orange-500/50", badge: "bg-orange-600 text-white" };
     case "Very Poor":
-      return { bg: "bg-red-50", text: "text-red-900", border: "border-red-500", badge: "bg-red-700 text-white" };
+      return { bg: "bg-red-950/40", text: "text-red-200", border: "border-red-500/50", badge: "bg-red-600 text-white" };
     case "Severe":
-      return { bg: "bg-purple-50", text: "text-purple-950", border: "border-purple-600", badge: "bg-purple-800 text-white" };
+      return { bg: "bg-purple-950/40", text: "text-purple-200", border: "border-purple-500/50", badge: "bg-purple-600 text-white" };
     default:
-      return { bg: "bg-gray-100", text: "text-gray-900", border: "border-gray-400", badge: "bg-gray-700 text-white" };
+      return { bg: "bg-slate-900", text: "text-gray-200", border: "border-slate-700", badge: "bg-slate-700 text-white" };
   }
 }
 
@@ -37,18 +37,18 @@ export function getAQIEmoji(category: string): string {
 
 export function getCostTierColor(tier: string): string {
   switch (tier) {
-    case "Free": return "bg-green-100 text-green-900 border-green-400";
-    case "DIY": return "bg-blue-100 text-blue-900 border-blue-400";
-    case "Appliance": return "bg-purple-100 text-purple-900 border-purple-400";
-    default: return "bg-gray-100 text-gray-800 border-gray-300";
+    case "Free": return "bg-emerald-500/15 text-emerald-300 border-emerald-500/35";
+    case "DIY": return "bg-sky-500/15 text-sky-300 border-sky-500/35";
+    case "Appliance": return "bg-violet-500/15 text-violet-300 border-violet-500/35";
+    default: return "bg-white/10 text-gray-200 border-white/20";
   }
 }
 
 export function getImpactColor(impact: string): string {
   switch (impact) {
-    case "High": return "text-red-700 font-bold";
-    case "Medium": return "text-orange-700 font-semibold";
-    case "Low": return "text-blue-700 font-medium";
-    default: return "text-gray-700";
+    case "High": return "text-rose-400 font-bold";
+    case "Medium": return "text-amber-300 font-semibold";
+    case "Low": return "text-sky-300 font-medium";
+    default: return "text-gray-300";
   }
 }

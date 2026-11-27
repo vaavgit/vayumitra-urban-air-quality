@@ -22,11 +22,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="en" className="dark">
+      <body className={`${inter.className} bg-[#0a0f1e] text-gray-100 antialiased`}>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-white focus:text-blue-700 focus:top-0 focus:left-0 focus:font-bold"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:px-4 focus:py-3 focus:bg-slate-900 focus:text-blue-300 focus:border focus:border-blue-500 focus:rounded-lg focus:top-2 focus:left-2 focus:font-bold"
         >
           Skip to main content
         </a>
