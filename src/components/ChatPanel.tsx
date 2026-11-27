@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import type { ChatMessage } from "@/lib/types";
 
 interface ChatPanelProps {
@@ -32,10 +32,38 @@ export default function ChatPanel({
 }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const firstFocusableRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  // Focus trap: keep keyboard focus inside the chat panel while it's open
+  const handleKeyDownPanel = useCallback((e: React.KeyboardEvent) => {
+    if (e.key !== "Tab" || !panelRef.current) return;
+    const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      }
+    } else {
+      if (document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
+    }
+  }, []);
+
+  // Auto-focus the close button when panel opens
+  useEffect(() => {
+    firstFocusableRef.current?.focus();
+  }, []);
 
   const handleSend = () => {
     const text = input.trim();
@@ -53,7 +81,11 @@ export default function ChatPanel({
 
   return (
     <section
+      ref={panelRef}
       aria-label="AI Chat Assistant"
+      aria-modal="true"
+      role="dialog"
+      onKeyDown={handleKeyDownPanel}
       className="animate-slide-up fixed bottom-22 sm:bottom-20 right-4 sm:right-6 z-40 w-[calc(100vw-2rem)] max-w-md flex flex-col h-[500px] max-h-[calc(100dvh-7rem)] rounded-2xl overflow-hidden border border-slate-200 bg-white/95 backdrop-blur-2xl shadow-2xl"
     >
       {/* Header */}
@@ -85,6 +117,7 @@ export default function ChatPanel({
             🗑
           </button>
           <button
+            ref={firstFocusableRef}
             type="button"
             onClick={onClose}
             className="text-sm text-slate-500 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-white transition-colors font-bold"
