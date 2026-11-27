@@ -1,4 +1,4 @@
-/** AQI category to Tailwind color classes (WCAG AA compliant contrast) */
+/** AQI category to light-theme Tailwind & accent tokens (WCAG AA compliant contrast) */
 export function getAQICategoryClasses(category: string): {
   bg: string;
   text: string;
@@ -7,19 +7,19 @@ export function getAQICategoryClasses(category: string): {
 } {
   switch (category) {
     case "Good":
-      return { bg: "bg-green-950/40", text: "text-green-200", border: "border-green-500/50", badge: "bg-green-600 text-white" };
+      return { bg: "bg-emerald-50/90", text: "text-emerald-900", border: "border-emerald-200", badge: "bg-emerald-600 text-white" };
     case "Satisfactory":
-      return { bg: "bg-lime-950/40", text: "text-lime-200", border: "border-lime-500/50", badge: "bg-lime-600 text-white" };
+      return { bg: "bg-lime-50/90", text: "text-lime-900", border: "border-lime-200", badge: "bg-lime-600 text-white" };
     case "Moderate":
-      return { bg: "bg-yellow-950/40", text: "text-yellow-200", border: "border-yellow-500/50", badge: "bg-yellow-400 text-gray-950" };
+      return { bg: "bg-amber-50/90", text: "text-amber-900", border: "border-amber-200", badge: "bg-amber-500 text-slate-950" };
     case "Poor":
-      return { bg: "bg-orange-950/40", text: "text-orange-200", border: "border-orange-500/50", badge: "bg-orange-600 text-white" };
+      return { bg: "bg-orange-50/90", text: "text-orange-950", border: "border-orange-200", badge: "bg-orange-600 text-white" };
     case "Very Poor":
-      return { bg: "bg-red-950/40", text: "text-red-200", border: "border-red-500/50", badge: "bg-red-600 text-white" };
+      return { bg: "bg-rose-50/90", text: "text-rose-950", border: "border-rose-200", badge: "bg-rose-600 text-white" };
     case "Severe":
-      return { bg: "bg-purple-950/40", text: "text-purple-200", border: "border-purple-500/50", badge: "bg-purple-600 text-white" };
+      return { bg: "bg-purple-50/90", text: "text-purple-950", border: "border-purple-200", badge: "bg-purple-700 text-white" };
     default:
-      return { bg: "bg-slate-900", text: "text-gray-200", border: "border-slate-700", badge: "bg-slate-700 text-white" };
+      return { bg: "bg-slate-50", text: "text-slate-900", border: "border-slate-200", badge: "bg-slate-700 text-white" };
   }
 }
 
@@ -37,18 +37,18 @@ export function getAQIEmoji(category: string): string {
 
 export function getCostTierColor(tier: string): string {
   switch (tier) {
-    case "Free": return "bg-emerald-500/15 text-emerald-300 border-emerald-500/35";
-    case "DIY": return "bg-sky-500/15 text-sky-300 border-sky-500/35";
-    case "Appliance": return "bg-violet-500/15 text-violet-300 border-violet-500/35";
-    default: return "bg-white/10 text-gray-200 border-white/20";
+    case "Free": return "bg-emerald-50 text-emerald-800 border-emerald-200";
+    case "DIY": return "bg-sky-50 text-sky-800 border-sky-200";
+    case "Appliance": return "bg-violet-50 text-violet-800 border-violet-200";
+    default: return "bg-slate-100 text-slate-700 border-slate-200";
   }
 }
 
 export function getImpactColor(impact: string): string {
   switch (impact) {
-    case "High": return "text-rose-400 font-bold";
-    case "Medium": return "text-amber-300 font-semibold";
-    case "Low": return "text-sky-300 font-medium";
-    default: return "text-gray-300";
+    case "High": return "text-rose-700 font-bold";
+    case "Medium": return "text-amber-700 font-semibold";
+    case "Low": return "text-sky-700 font-medium";
+    default: return "text-slate-600";
   }
 }

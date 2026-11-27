@@ -20,13 +20,13 @@ function formatHour(hour: number): string {
   return hour > 12 ? `${hour - 12} PM` : `${hour} AM`;
 }
 
-function getPM25Status(val: number): { label: string; color: string } {
-  if (val <= 30) return { label: "Good", color: "#22c55e" };
-  if (val <= 60) return { label: "Satisfactory", color: "#84cc16" };
-  if (val <= 90) return { label: "Moderate", color: "#eab308" };
-  if (val <= 120) return { label: "Poor", color: "#f97316" };
-  if (val <= 250) return { label: "Very Poor", color: "#ef4444" };
-  return { label: "Severe", color: "#a855f7" };
+function getPM25Status(val: number): { label: string; color: string; pillBg: string; pillText: string } {
+  if (val <= 30) return { label: "Good", color: "#10b981", pillBg: "#ecfdf5", pillText: "#065f46" };
+  if (val <= 60) return { label: "Satisfactory", color: "#84cc16", pillBg: "#f7fee7", pillText: "#3f6212" };
+  if (val <= 90) return { label: "Moderate", color: "#eab308", pillBg: "#fefce8", pillText: "#854d0e" };
+  if (val <= 120) return { label: "Poor", color: "#ea580c", pillBg: "#fff7ed", pillText: "#9a3412" };
+  if (val <= 250) return { label: "Very Poor", color: "#e11d48", pillBg: "#fff1f2", pillText: "#9f1239" };
+  return { label: "Severe", color: "#9333ea", pillBg: "#faf5ff", pillText: "#6b21a8" };
 }
 
 export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartProps) {
@@ -43,12 +43,11 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
   const peakIdx = vals.indexOf(peakVal);
   const maxY = Math.max(peakVal * 1.15, 35);
 
-  // Proportional SVG coordinate space (avoids stretched text/circles!)
   const width = 720;
   const height = 190;
-  const padLeft = 36;
+  const padLeft = 38;
   const padRight = 14;
-  const padTop = 18;
+  const padTop = 20;
   const padBottom = 14;
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
@@ -75,14 +74,13 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
         x1: toX(startIdx),
         x2: toX(Math.min(endIdx, vals.length - 1)),
         quality: w.quality,
-        label: w.startIST,
       };
     })
-    .filter(Boolean) as Array<{ x1: number; x2: number; quality: string; label: string }>;
+    .filter(Boolean) as Array<{ x1: number; x2: number; quality: string }>;
 
   const thresholds = [
-    { value: 15, label: "WHO 15", color: "#22c55e", dash: "4,4" },
-    { value: 60, label: "CPCB 60", color: "#f97316", dash: "6,4" },
+    { value: 15, label: "WHO 15", color: "#059669", dash: "4,4" },
+    { value: 60, label: "CPCB 60", color: "#d97706", dash: "6,4" },
   ];
 
   const tickIndices = [0, 6, 12, 18, 24, 30, 36, 42, 47];
@@ -97,56 +95,56 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
     <section
       aria-label="48-hour PM2.5 trend chart"
       className="glass-card p-5 animate-fade-in-up"
-      style={{ animationDelay: "0.1s" }}
+      style={{ animationDelay: "0.08s" }}
     >
       {/* Header + Interactive HUD */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h3 className="font-bold text-white text-sm">
+          <h3 className="font-bold text-slate-900 text-sm">
             {lang === "hi" ? "📈 48 घंटे PM2.5 पूर्वानुमान (IST)" : "📈 48h PM2.5 Forecast (IST)"}
           </h3>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             {lang === "hi" ? "ग्राफ़ पर किसी भी समय पर कर्सर ले जाएं" : "Hover or tap chart points to inspect hourly PM2.5 & wind"}
           </p>
         </div>
 
         {/* Live Readout Pill */}
-        <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-xs">
-          <span className="text-gray-400">
+        <div className="flex items-center gap-2.5 bg-white/90 border border-slate-200 rounded-xl px-3 py-1.5 text-xs shadow-2xs">
+          <span className="text-slate-600 font-medium">
             {hoverIdx !== null ? `${inspectedDay} · ${formatHour(inspectedHour)}` : `Peak · ${formatHour(inspectedHour)}`}
           </span>
-          <span className="font-bold text-white">{inspectedVal.toFixed(1)} µg/m³</span>
+          <span className="font-bold text-slate-900">{inspectedVal.toFixed(1)} µg/m³</span>
           <span
-            className="px-2 py-0.5 rounded-full text-[10px] font-semibold"
-            style={{ backgroundColor: `${inspectedStatus.color}25`, color: inspectedStatus.color }}
+            className="px-2 py-0.5 rounded-full text-[10px] font-bold"
+            style={{ backgroundColor: inspectedStatus.pillBg, color: inspectedStatus.pillText }}
           >
             {inspectedStatus.label}
           </span>
-          {inspectedWind > 0 && <span className="text-gray-400 hidden sm:inline">💨 {inspectedWind.toFixed(1)} km/h</span>}
+          {inspectedWind > 0 && <span className="text-slate-500 hidden sm:inline">💨 {inspectedWind.toFixed(1)} km/h</span>}
         </div>
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap gap-4 text-xs text-gray-400 mb-3">
+      <div className="flex flex-wrap gap-4 text-xs text-slate-600 mb-3">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-3 h-2.5 rounded-sm bg-green-500/25 border border-green-500/50" />
+          <span className="inline-block w-3 h-2.5 rounded-sm bg-emerald-500/20 border border-emerald-500/40" />
           Clean window
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-4 h-0.5 bg-blue-400 rounded" />
+          <span className="inline-block w-4 h-0.5 bg-slate-800 rounded" />
           PM2.5 µg/m³
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-4 h-0 border-t border-dashed border-green-500" />
+          <span className="inline-block w-4 h-0 border-t border-dashed border-emerald-600" />
           WHO 24h (15)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-4 h-0 border-t border-dashed border-orange-500" />
+          <span className="inline-block w-4 h-0 border-t border-dashed border-amber-600" />
           CPCB Safe (60)
         </span>
       </div>
 
-      {/* SVG Chart (Proportional ViewBox = Crisp Text & Geometry) */}
+      {/* Crisp SVG Chart */}
       <div className="relative select-none" onMouseLeave={() => setHoverIdx(null)}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
@@ -155,29 +153,25 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
           aria-label={`PM2.5 forecast over 48 hours, peak ${peakVal.toFixed(0)} µg/m³`}
         >
           <defs>
-            <linearGradient id="pm25gradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#60a5fa" stopOpacity="0.02" />
+            <linearGradient id="pm25lightGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#0f766e" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#0f766e" stopOpacity="0.01" />
             </linearGradient>
-            <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#818cf8" />
-              <stop offset="50%" stopColor="#60a5fa" />
-              <stop offset="100%" stopColor="#34d399" />
+            <linearGradient id="lightLineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#0f172a" />
+              <stop offset="55%" stopColor="#0284c7" />
+              <stop offset="100%" stopColor="#0d9488" />
             </linearGradient>
-            <filter id="chartGlow">
-              <feGaussianBlur stdDeviation="2.5" result="blur" />
-              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-            </filter>
           </defs>
 
-          {/* Horizontal Y-Axis gridlines */}
+          {/* Gridlines */}
           {[0, 0.5, 1].map((frac) => {
             const val = maxY * frac;
             const y = toY(val);
             return (
               <g key={frac}>
-                <line x1={padLeft} y1={y} x2={width - padRight} y2={y} stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
-                <text x={padLeft - 6} y={y + 3} fill="rgba(255,255,255,0.4)" fontSize="10" textAnchor="end">
+                <line x1={padLeft} y1={y} x2={width - padRight} y2={y} stroke="rgba(15,23,42,0.08)" strokeWidth="1" />
+                <text x={padLeft - 7} y={y + 3} fill="#64748b" fontSize="10" fontWeight="500" textAnchor="end">
                   {val.toFixed(0)}
                 </text>
               </g>
@@ -192,7 +186,7 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
               y={padTop}
               width={Math.max(10, band.x2 - band.x1)}
               height={chartH}
-              fill={band.quality === "Good" ? "rgba(34,197,94,0.16)" : "rgba(132,204,22,0.11)"}
+              fill={band.quality === "Good" ? "rgba(16,185,129,0.14)" : "rgba(132,204,22,0.10)"}
               rx="4"
             />
           ))}
@@ -209,41 +203,38 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
                   stroke={t.color}
                   strokeWidth="1.2"
                   strokeDasharray={t.dash}
-                  opacity="0.7"
+                  opacity="0.75"
                 />
-                <text x={width - padRight - 2} y={toY(t.value) - 4} fill={t.color} fontSize="10" fontWeight="600" textAnchor="end" opacity="0.9">
+                <text x={width - padRight - 2} y={toY(t.value) - 4} fill={t.color} fontSize="10" fontWeight="600" textAnchor="end">
                   {t.label}
                 </text>
               </g>
             ) : null
           )}
 
-          {/* Area fill */}
+          {/* Area & Smooth Polyline */}
           <path
             d={`${pathD} L ${toX(vals.length - 1).toFixed(1)},${padTop + chartH} L ${padLeft},${padTop + chartH} Z`}
-            fill="url(#pm25gradient)"
+            fill="url(#pm25lightGradient)"
           />
-
-          {/* Trend Line */}
           <path
             d={pathD}
             fill="none"
-            stroke="url(#lineGradient)"
-            strokeWidth="2.6"
+            stroke="url(#lightLineGradient)"
+            strokeWidth="2.4"
             strokeLinejoin="round"
             strokeLinecap="round"
-            filter="url(#chartGlow)"
             className="animate-line-draw"
           />
 
-          {/* Peak marker */}
+          {/* Peak dot */}
           {peakIdx >= 0 && (
             <g>
-              <circle cx={toX(peakIdx)} cy={toY(peakVal)} r="4" fill="#f97316" stroke="#0a0f1e" strokeWidth="1.5" />
+              <circle cx={toX(peakIdx)} cy={toY(peakVal)} r="4" fill="#ea580c" stroke="#ffffff" strokeWidth="1.5" />
               <text
-                x={Math.min(Math.max(toX(peakIdx), padLeft + 24), width - padRight - 24)}
-                y={Math.max(toY(peakVal) - 8, 11)}
-                fill="#fdba74"
+                x={Math.min(Math.max(toX(peakIdx), padLeft + 26), width - padRight - 26)}
+                y={Math.max(toY(peakVal) - 8, 12)}
+                fill="#c2410c"
                 fontSize="10.5"
                 fontWeight="700"
                 textAnchor="middle"
@@ -253,7 +244,7 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
             </g>
           )}
 
-          {/* Interactive hover crosshair */}
+          {/* Interactive crosshair */}
           {hoverIdx !== null && (
             <g pointerEvents="none">
               <line
@@ -261,7 +252,7 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
                 y1={padTop}
                 x2={toX(hoverIdx)}
                 y2={padTop + chartH}
-                stroke="rgba(255,255,255,0.35)"
+                stroke="rgba(15,23,42,0.3)"
                 strokeWidth="1.2"
                 strokeDasharray="3,3"
               />
@@ -276,7 +267,7 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
             </g>
           )}
 
-          {/* Invisible hit columns for smooth pointer interaction */}
+          {/* Pointer zones */}
           {vals.map((_, i) => {
             const colW = chartW / Math.max(vals.length - 1, 1);
             return (
@@ -297,7 +288,7 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
       </div>
 
       {/* Time axis */}
-      <div className="flex justify-between text-[11px] text-gray-400 mt-1.5 pl-8 pr-2">
+      <div className="flex justify-between text-[11px] text-slate-500 mt-1.5 pl-9 pr-2 font-medium">
         {tickIndices.map((i) => {
           const t = times[i];
           if (!t) return null;
@@ -307,19 +298,19 @@ export default function PM25Chart({ hourly, windows, lang = "en" }: PM25ChartPro
         })}
       </div>
 
-      {/* Stats pills */}
+      {/* Bottom Stats */}
       <div className="mt-4 flex flex-wrap gap-2.5">
-        <div className="flex items-center gap-1.5 bg-orange-500/10 border border-orange-500/25 rounded-lg px-3 py-1.5">
-          <span className="text-orange-300 text-xs font-medium">▲ 48h Peak:</span>
-          <span className="text-white font-bold text-xs">{peakVal.toFixed(0)} µg/m³</span>
+        <div className="flex items-center gap-1.5 bg-orange-50 border border-orange-200 rounded-lg px-3 py-1.5">
+          <span className="text-orange-800 text-xs font-medium">▲ 48h Peak:</span>
+          <span className="text-orange-950 font-bold text-xs">{peakVal.toFixed(0)} µg/m³</span>
         </div>
-        <div className="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-3 py-1.5">
-          <span className="text-emerald-300 text-xs font-medium">▼ 48h Lowest:</span>
-          <span className="text-white font-bold text-xs">{minVal.toFixed(0)} µg/m³</span>
+        <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+          <span className="text-emerald-800 text-xs font-medium">▼ 48h Lowest:</span>
+          <span className="text-emerald-950 font-bold text-xs">{minVal.toFixed(0)} µg/m³</span>
         </div>
-        <div className="flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/25 rounded-lg px-3 py-1.5">
-          <span className="text-blue-300 text-xs font-medium">WHO 24h:</span>
-          <span className="text-white font-bold text-xs">15 µg/m³</span>
+        <div className="flex items-center gap-1.5 bg-sky-50 border border-sky-200 rounded-lg px-3 py-1.5">
+          <span className="text-sky-800 text-xs font-medium">WHO 24h Guideline:</span>
+          <span className="text-sky-950 font-bold text-xs">15 µg/m³</span>
         </div>
       </div>
     </section>

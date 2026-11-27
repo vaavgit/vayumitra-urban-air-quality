@@ -1,6 +1,7 @@
 "use client";
 
-import { getAQIEmoji } from "@/lib/ui-helpers";
+import { getAQICategoryClasses, getAQIEmoji } from "@/lib/ui-helpers";
+import { resolveCityLandmark } from "@/components/CityLandmarks";
 import type { CPCBIndex } from "@/lib/types";
 
 interface AQIDashboardProps {
@@ -28,24 +29,24 @@ const HI_CATEGORY: Record<string, string> = {
 };
 
 const NAQI_BANDS = [
-  { label: "Good", range: "0–50", color: "#22c55e", width: "10%" },
+  { label: "Good", range: "0–50", color: "#10b981", width: "10%" },
   { label: "Satisfactory", range: "51–100", color: "#84cc16", width: "10%" },
   { label: "Moderate", range: "101–200", color: "#eab308", width: "20%" },
-  { label: "Poor", range: "201–300", color: "#f97316", width: "20%" },
-  { label: "Very Poor", range: "301–400", color: "#ef4444", width: "20%" },
-  { label: "Severe", range: "401–500", color: "#a855f7", width: "20%" },
+  { label: "Poor", range: "201–300", color: "#ea580c", width: "20%" },
+  { label: "Very Poor", range: "301–400", color: "#e11d48", width: "20%" },
+  { label: "Severe", range: "401–500", color: "#9333ea", width: "20%" },
 ];
 
-function getAQIRingColor(category: string): { stroke: string; glow: string; gradient: [string, string] } {
-  const map: Record<string, { stroke: string; glow: string; gradient: [string, string] }> = {
-    Good:        { stroke: "#22c55e", glow: "rgba(34,197,94,0.4)",   gradient: ["#22c55e", "#86efac"] },
-    Satisfactory:{ stroke: "#84cc16", glow: "rgba(132,204,22,0.4)",  gradient: ["#84cc16", "#bef264"] },
-    Moderate:    { stroke: "#eab308", glow: "rgba(234,179,8,0.4)",   gradient: ["#eab308", "#fde047"] },
-    Poor:        { stroke: "#f97316", glow: "rgba(249,115,22,0.4)",  gradient: ["#f97316", "#fdba74"] },
-    "Very Poor": { stroke: "#ef4444", glow: "rgba(239,68,68,0.4)",   gradient: ["#ef4444", "#fca5a5"] },
-    Severe:      { stroke: "#a855f7", glow: "rgba(168,85,247,0.4)",  gradient: ["#a855f7", "#d8b4fe"] },
+function getAQIRingColor(category: string): { stroke: string; glow: string; pillBg: string; pillText: string; pillBorder: string } {
+  const map: Record<string, { stroke: string; glow: string; pillBg: string; pillText: string; pillBorder: string }> = {
+    Good:         { stroke: "#10b981", glow: "rgba(16,185,129,0.22)",  pillBg: "bg-emerald-50", pillText: "text-emerald-800", pillBorder: "border-emerald-200" },
+    Satisfactory: { stroke: "#84cc16", glow: "rgba(132,204,22,0.22)",  pillBg: "bg-lime-50",    pillText: "text-lime-800",    pillBorder: "border-lime-200" },
+    Moderate:     { stroke: "#eab308", glow: "rgba(234,179,8,0.22)",   pillBg: "bg-amber-50",   pillText: "text-amber-900",   pillBorder: "border-amber-200" },
+    Poor:         { stroke: "#ea580c", glow: "rgba(234,88,12,0.22)",   pillBg: "bg-orange-50",  pillText: "text-orange-900",  pillBorder: "border-orange-200" },
+    "Very Poor":  { stroke: "#e11d48", glow: "rgba(225,29,72,0.22)",   pillBg: "bg-rose-50",    pillText: "text-rose-900",    pillBorder: "border-rose-200" },
+    Severe:       { stroke: "#9333ea", glow: "rgba(147,51,234,0.22)",  pillBg: "bg-purple-50",  pillText: "text-purple-900",  pillBorder: "border-purple-200" },
   };
-  return map[category] ?? { stroke: "#6b7280", glow: "rgba(107,114,128,0.4)", gradient: ["#6b7280", "#d1d5db"] };
+  return map[category] ?? { stroke: "#475569", glow: "rgba(71,85,105,0.18)", pillBg: "bg-slate-100", pillText: "text-slate-800", pillBorder: "border-slate-200" };
 }
 
 function AQIRingGauge({ aqi, category }: { aqi: number; category: string }) {
@@ -55,100 +56,98 @@ function AQIRingGauge({ aqi, category }: { aqi: number; category: string }) {
   const totalAngle = 240;
   const circumference = 2 * Math.PI * r;
   const arcLen = (totalAngle / 360) * circumference;
-  const maxAQI = 500;
-  const fraction = Math.min(Math.max(aqi, 0) / maxAQI, 1);
+  const fraction = Math.min(Math.max(aqi, 0) / 500, 1);
   const filled = fraction * arcLen;
-  const { glow, gradient } = getAQIRingColor(category);
-  const gradId = `aqiGrad-${category.replace(/\s/g, "")}`;
+  const { stroke, glow } = getAQIRingColor(category);
 
   return (
-    <svg viewBox="0 0 140 140" className="w-36 h-36 drop-shadow-lg" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor={gradient[0]} />
-          <stop offset="100%" stopColor={gradient[1]} />
-        </linearGradient>
-        <filter id="aqiGlow">
-          <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-          <feMerge><feMergeNode in="coloredBlur" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-      </defs>
+    <svg viewBox="0 0 140 140" className="w-36 h-36" aria-hidden="true">
+      {/* Subtle outer dial halo */}
+      <circle cx={cx} cy={cy} r={62} fill="none" stroke="rgba(15,23,42,0.04)" strokeWidth="1" />
       {/* Track */}
       <circle
-        cx={cx} cy={cy} r={r}
+        cx={cx}
+        cy={cy}
+        r={r}
         fill="none"
-        stroke="rgba(255,255,255,0.08)"
-        strokeWidth="10"
+        stroke="#e2e8f0"
+        strokeWidth="9"
         strokeLinecap="round"
         strokeDasharray={`${arcLen} ${circumference}`}
-        strokeDashoffset={0}
         transform={`rotate(150 ${cx} ${cy})`}
       />
-      {/* Fill */}
+      {/* Active Fill */}
       {aqi > 0 && (
         <circle
-          cx={cx} cy={cy} r={r}
+          cx={cx}
+          cy={cy}
+          r={r}
           fill="none"
-          stroke={`url(#${gradId})`}
-          strokeWidth="10"
+          stroke={stroke}
+          strokeWidth="9"
           strokeLinecap="round"
           strokeDasharray={`${filled} ${circumference}`}
-          strokeDashoffset={0}
           transform={`rotate(150 ${cx} ${cy})`}
-          filter="url(#aqiGlow)"
           style={{
-            filter: `drop-shadow(0 0 8px ${glow})`,
-            transition: "stroke-dasharray 1.2s cubic-bezier(0.4,0,0.2,1)",
+            filter: `drop-shadow(0 2px 6px ${glow})`,
+            transition: "stroke-dasharray 1.1s cubic-bezier(0.4,0,0.2,1)",
           }}
         />
       )}
-      <text x={cx} y={cy - 4} textAnchor="middle" fill="white" fontSize="26" fontWeight="800" fontFamily="inherit">
+      <text x={cx} y={cy - 4} textAnchor="middle" fill="#0f172a" fontSize="28" fontWeight="800" fontFamily="inherit">
         {aqi}
       </text>
-      <text x={cx} y={cy + 14} textAnchor="middle" fill="rgba(255,255,255,0.55)" fontSize="9.5" fontWeight="600" letterSpacing="1" fontFamily="inherit">
+      <text x={cx} y={cy + 14} textAnchor="middle" fill="#475569" fontSize="9.5" fontWeight="700" letterSpacing="1" fontFamily="inherit">
         NAQI
       </text>
-      <text x={cx} y={cy + 27} textAnchor="middle" fill="rgba(255,255,255,0.35)" fontSize="8" fontFamily="inherit">
+      <text x={cx} y={cy + 27} textAnchor="middle" fill="#94a3b8" fontSize="8" fontFamily="inherit">
         / 500
       </text>
     </svg>
   );
 }
 
-function PollutantBar({
+function PollutantCard({
   label,
   value,
   unit,
   limit,
   subLabel,
-  colorClass,
+  barColor,
 }: {
   label: string;
   value: number;
   unit: string;
   limit: number;
   subLabel: string;
-  colorClass: string;
+  barColor: string;
 }) {
   const pct = limit < 500 ? Math.min((value / (limit * 2)) * 100, 100) : Math.min((value / 45) * 100, 100);
   const over = value > limit;
+
   return (
-    <div className={`rounded-xl p-3.5 transition-all border ${over ? "bg-red-500/[0.07] border-red-500/25 hover:bg-red-500/[0.11]" : "bg-white/5 border-white/10 hover:bg-white/[0.08]"}`}>
+    <div
+      className={`rounded-2xl p-3.5 transition-all border ${
+        over
+          ? "bg-rose-50/75 border-rose-200 hover:bg-rose-50"
+          : "bg-white/85 border-slate-200/80 hover:border-slate-300 hover:bg-white"
+      }`}
+    >
       <div className="flex items-center justify-between mb-1">
-        <span className="text-xs text-gray-400 font-semibold">{label}</span>
+        <span className="text-xs text-slate-600 font-semibold">{label}</span>
         {over ? (
-          <span className="text-[10px] text-red-400 font-semibold animate-pulse">▲ Exceeds CPCB</span>
+          <span className="text-[10px] text-rose-700 font-semibold">▲ Exceeds CPCB</span>
         ) : (
-          <span className="text-[10px] text-gray-500">{subLabel}</span>
+          <span className="text-[10px] text-slate-500">{subLabel}</span>
         )}
       </div>
       <div className="flex items-baseline gap-1.5 mb-2">
-        <span className="text-xl font-bold text-white">{typeof value === "number" ? value.toFixed(1) : "–"}</span>
-        <span className="text-[11px] text-gray-400">{unit}</span>
+        <span className="text-xl font-bold text-slate-900">{typeof value === "number" ? value.toFixed(1) : "–"}</span>
+        <span className="text-[11px] text-slate-500">{unit}</span>
       </div>
-      <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
         <div
-          className={`h-full rounded-full ${colorClass} transition-all duration-1000`}
+          className={`h-full rounded-full ${over ? "bg-rose-500" : barColor} transition-all duration-700`}
           style={{ width: `${Math.max(4, pct)}%` }}
         />
       </div>
@@ -158,10 +157,10 @@ function PollutantBar({
 
 function WeatherChip({ icon, label, hint }: { icon: string; label: string; hint?: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 text-gray-200 text-xs font-medium hover:bg-white/10 transition-colors">
+    <span className="inline-flex items-center gap-1.5 bg-white/85 border border-slate-200 rounded-full px-3 py-1.5 text-slate-700 text-xs font-medium shadow-2xs">
       <span aria-hidden="true" className="text-sm">{icon}</span>
-      <span>{label}</span>
-      {hint && <span className="text-gray-400 text-[11px]">· {hint}</span>}
+      <span className="font-semibold text-slate-900">{label}</span>
+      {hint && <span className="text-slate-500 text-[11px]">· {hint}</span>}
     </span>
   );
 }
@@ -181,8 +180,10 @@ export default function AQIDashboard({
   lang = "en",
 }: AQIDashboardProps) {
   const emoji = getAQIEmoji(naqi.category);
+  const cls = getAQICategoryClasses(naqi.category);
+  const ringStyle = getAQIRingColor(naqi.category);
+  const landmark = resolveCityLandmark(cityDisplayName);
   const displayCategory = lang === "hi" ? `${naqi.category} (${HI_CATEGORY[naqi.category] || naqi.category})` : naqi.category;
-  const { stroke } = getAQIRingColor(naqi.category);
   const markerLeftPct = Math.min(Math.max((naqi.aqi / 500) * 100, 1), 99);
   const dispersionHint = windSpeed >= 12 ? "Good dispersion" : windSpeed >= 6 ? "Moderate mixing" : "Low wind — traps smog";
 
@@ -193,68 +194,60 @@ export default function AQIDashboard({
       aria-atomic="true"
       className="glass-card p-6 animate-fade-in-up relative overflow-hidden"
     >
-      {/* Decorative background glow */}
-      <div
-        className="orb w-72 h-72 -top-24 -right-24"
-        style={{ background: stroke }}
-      />
-
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-5 relative">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
         {cityDisplayName && (
           <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse" />
-            <h3 className="text-base font-bold text-white">
+            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <h3 className="text-base font-bold text-slate-900">
               {lang === "hi" ? `लाइव वायु गुणवत्ता: ${cityDisplayName}` : `Live Air Quality: ${cityDisplayName}`}
             </h3>
-            <span className="text-[11px] text-green-300 font-semibold bg-green-500/15 border border-green-500/35 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
               LIVE
             </span>
           </div>
         )}
-        {loading && (
-          <div className="flex items-center gap-2 text-sm text-gray-300">
-            <span className="animate-spin text-blue-400">◌</span>
-            <span>Refreshing…</span>
-          </div>
-        )}
+        <div className="flex items-center gap-3 text-xs text-slate-500 font-medium">
+          {loading && (
+            <span className="flex items-center gap-1.5 text-slate-700">
+              <span className="animate-spin text-slate-900">◌</span>
+              Refreshing…
+            </span>
+          )}
+          <span className="hidden sm:inline">
+            {landmark.monumentName} · {landmark.tagline}
+          </span>
+        </div>
       </div>
 
       {/* Main AQI section */}
-      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-6 relative">
-        {/* AQI Ring Gauge */}
+      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-6">
         <div className="flex flex-col items-center gap-2 shrink-0">
           <AQIRingGauge aqi={naqi.aqi} category={naqi.category} />
           <div
-            className="flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-bold border"
-            style={{
-              background: `${stroke}22`,
-              borderColor: `${stroke}55`,
-              color: stroke,
-            }}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold border ${ringStyle.pillBg} ${ringStyle.pillText} ${ringStyle.pillBorder}`}
           >
             <span role="img" aria-label={`AQI category: ${naqi.category}`}>{emoji}</span>
             <span>{displayCategory}</span>
           </div>
         </div>
 
-        {/* Health message + NAQI Spectrum + sub-indices */}
         <div className="flex-1 w-full space-y-4">
-          <div>
-            <p className="text-white text-base font-medium leading-relaxed">{naqi.healthMessage}</p>
-            <p className="text-gray-400 text-sm mt-1">
-              Dominant pollutant: <strong className="text-white">{naqi.dominantPollutant}</strong>{" "}
-              <span className="text-gray-400">(CPCB NAQI)</span>
+          <div className={`rounded-2xl border px-4 py-3 ${cls.bg} ${cls.border}`}>
+            <p className={`text-sm sm:text-base font-semibold leading-relaxed ${cls.text}`}>{naqi.healthMessage}</p>
+            <p className="text-xs text-slate-600 mt-1">
+              Dominant pollutant: <strong className="text-slate-900">{naqi.dominantPollutant}</strong>{" "}
+              <span className="text-slate-500">(CPCB NAQI)</span>
             </p>
           </div>
 
           {/* CPCB NAQI 0-500 Scale Spectrum */}
-          <div className="bg-white/5 border border-white/10 rounded-xl p-3">
-            <div className="flex justify-between text-[10px] text-gray-400 mb-1.5">
+          <div className="bg-white/80 border border-slate-200/80 rounded-xl p-3">
+            <div className="flex justify-between text-[11px] text-slate-500 mb-1.5 font-medium">
               <span>CPCB NAQI Scale</span>
               <span>0 (Good) — 500 (Severe)</span>
             </div>
-            <div className="relative h-2.5 rounded-full overflow-hidden flex">
+            <div className="relative h-2.5 rounded-full overflow-hidden flex bg-slate-100">
               {NAQI_BANDS.map((b) => (
                 <div
                   key={b.label}
@@ -263,14 +256,13 @@ export default function AQIDashboard({
                   title={`${b.label}: ${b.range}`}
                 />
               ))}
-              {/* Active marker */}
               <div
-                className="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-700"
-                style={{ left: `calc(${markerLeftPct}% - 2px)` }}
+                className="absolute -top-0.5 -bottom-0.5 w-1.5 bg-slate-900 ring-2 ring-white rounded-full transition-all duration-700"
+                style={{ left: `calc(${markerLeftPct}% - 3px)` }}
                 aria-hidden="true"
               />
             </div>
-            <div className="flex justify-between text-[10px] text-gray-400 mt-1">
+            <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-medium">
               <span>0</span>
               <span>100</span>
               <span>200</span>
@@ -280,7 +272,7 @@ export default function AQIDashboard({
             </div>
           </div>
 
-          {/* Sub-indices mini bars */}
+          {/* Sub-indices */}
           <div className="flex flex-wrap gap-2">
             {Object.entries(naqi.subIndices)
               .sort((a, b) => b[1] - a[1])
@@ -288,12 +280,12 @@ export default function AQIDashboard({
               .map(([k, v]) => {
                 const pct = Math.min((v / 500) * 100, 100);
                 return (
-                  <div key={k} className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5">
-                    <span className="text-xs text-gray-300 font-mono">{k}</span>
-                    <div className="w-14 h-1.5 bg-white/10 rounded-full overflow-hidden">
-                      <div className="h-full rounded-full bg-blue-400" style={{ width: `${Math.max(4, pct)}%` }} />
+                  <div key={k} className="flex items-center gap-2 bg-white/85 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                    <span className="text-xs text-slate-600 font-mono font-medium">{k}</span>
+                    <div className="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full rounded-full bg-slate-800" style={{ width: `${Math.max(4, pct)}%` }} />
                     </div>
-                    <span className="text-xs text-white font-semibold">{v}</span>
+                    <span className="text-xs text-slate-900 font-bold">{v}</span>
                   </div>
                 );
               })}
@@ -303,10 +295,10 @@ export default function AQIDashboard({
 
       {/* Pollutant Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-        <PollutantBar label="PM2.5" value={pm25} unit="µg/m³" limit={60} subLabel="24h limit: 60" colorClass="bg-gradient-to-r from-blue-500 to-cyan-400" />
-        <PollutantBar label="PM10" value={pm10} unit="µg/m³" limit={100} subLabel="24h limit: 100" colorClass="bg-gradient-to-r from-violet-500 to-purple-400" />
-        <PollutantBar label="NO₂" value={no2} unit="µg/m³" limit={80} subLabel="24h limit: 80" colorClass="bg-gradient-to-r from-orange-500 to-amber-400" />
-        <PollutantBar label="Temp" value={temperature} unit="°C" limit={999} subLabel="Ambient" colorClass="bg-gradient-to-r from-rose-500 to-pink-400" />
+        <PollutantCard label="PM2.5" value={pm25} unit="µg/m³" limit={60} subLabel="24h limit: 60" barColor="bg-sky-600" />
+        <PollutantCard label="PM10" value={pm10} unit="µg/m³" limit={100} subLabel="24h limit: 100" barColor="bg-indigo-600" />
+        <PollutantCard label="NO₂" value={no2} unit="µg/m³" limit={80} subLabel="24h limit: 80" barColor="bg-amber-600" />
+        <PollutantCard label="Temp" value={temperature} unit="°C" limit={999} subLabel="Ambient" barColor="bg-teal-600" />
       </div>
 
       {/* Weather chips */}
@@ -316,10 +308,10 @@ export default function AQIDashboard({
       </div>
 
       {/* Data footer */}
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-400 border-t border-white/10 pt-3">
-        <span>📡 Source: <strong className="text-gray-200">{source}</strong></span>
-        <span>🕐 Fetched: <strong className="text-gray-200">{fetchedAt} IST</strong></span>
-        <span className="text-emerald-300 font-medium flex items-center gap-1">
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500 border-t border-slate-200/80 pt-3">
+        <span>📡 Source: <strong className="text-slate-800">{source}</strong></span>
+        <span>🕐 Fetched: <strong className="text-slate-800">{fetchedAt} IST</strong></span>
+        <span className="text-emerald-700 font-semibold flex items-center gap-1">
           <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
           Real-time verified telemetry
         </span>

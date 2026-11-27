@@ -1,34 +1,29 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   VayuMitra Design System – Premium Dark-Atmospheric Theme
+   VayuMitra Design System – Atmospheric Sky & Architectural Light Theme
 ───────────────────────────────────────────────────────────────────────── */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* AQI category colors */
-  --aqi-good: #22c55e;
+  /* CPCB NAQI semantic palette */
+  --aqi-good: #10b981;
   --aqi-satisfactory: #84cc16;
   --aqi-moderate: #eab308;
-  --aqi-poor: #f97316;
-  --aqi-very-poor: #ef4444;
-  --aqi-severe: #a855f7;
+  --aqi-poor: #ea580c;
+  --aqi-very-poor: #e11d48;
+  --aqi-severe: #9333ea;
 
-  /* Brand colors */
-  --brand-primary: #3b82f6;
-  --brand-teal: #14b8a6;
-  --brand-emerald: #10b981;
-  --brand-bg: #0a0f1e;
-  --brand-surface: #111827;
-  --brand-card: #1f2937;
-  --brand-border: rgba(255,255,255,0.08);
-  --brand-text: #f9fafb;
-  --brand-muted: #9ca3af;
+  /* Light editorial surfaces */
+  --brand-bg: #faf8f5;
+  --brand-surface: #ffffff;
+  --brand-text: #0f172a;
+  --brand-muted: #475569;
 
-  /* Glassmorphism */
-  --glass-bg: rgba(255,255,255,0.05);
-  --glass-border: rgba(255,255,255,0.1);
-  --glass-blur: blur(16px);
+  /* Frosted glass letting clouds & city monument glow gently through */
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-blur: blur(20px);
 }
 
 @layer base {
@@ -44,8 +39,8 @@
   }
 
   select option {
-    background-color: #0f172a;
-    color: #f3f4f6;
+    background-color: #ffffff;
+    color: #0f172a;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -58,43 +53,37 @@
   }
 }
 
-/* ─── AQI badge utilities ─── */
+/* ─── Surface & Typography Utilities ─── */
 @layer utilities {
-  .aqi-badge-good        { background-color: var(--aqi-good); }
-  .aqi-badge-satisfactory{ background-color: var(--aqi-satisfactory); }
-  .aqi-badge-moderate    { background-color: var(--aqi-moderate); }
-  .aqi-badge-poor        { background-color: var(--aqi-poor); }
-  .aqi-badge-very-poor   { background-color: var(--aqi-very-poor); }
-  .aqi-badge-severe      { background-color: var(--aqi-severe); }
+  .aqi-badge-good         { background-color: var(--aqi-good); }
+  .aqi-badge-satisfactory { background-color: var(--aqi-satisfactory); }
+  .aqi-badge-moderate     { background-color: var(--aqi-moderate); }
+  .aqi-badge-poor         { background-color: var(--aqi-poor); }
+  .aqi-badge-very-poor    { background-color: var(--aqi-very-poor); }
+  .aqi-badge-severe       { background-color: var(--aqi-severe); }
 
-  /* Glassmorphism card */
   .glass-card {
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
-    border-radius: 1rem;
+    border-radius: 1.25rem;
+    box-shadow:
+      0 18px 45px -18px rgba(15, 23, 42, 0.14),
+      0 2px 6px rgba(15, 23, 42, 0.05);
   }
 
-  /* Gradient text */
   .gradient-text {
-    background: linear-gradient(135deg, #60a5fa, #34d399, #a78bfa);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .gradient-text-blue {
-    background: linear-gradient(135deg, #93c5fd, #67e8f9);
+    background: linear-gradient(135deg, #0f172a 0%, #334155 55%, #0f766e 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 }
 
-/* ─── Keyframe animations ─── */
+/* ─── Keyframes ─── */
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes fadeIn {
@@ -105,18 +94,9 @@
   0%   { background-position: -200% center; }
   100% { background-position:  200% center; }
 }
-@keyframes pulse-ring {
-  0%   { box-shadow: 0 0 0 0 rgba(59,130,246,0.4); }
-  70%  { box-shadow: 0 0 0 12px rgba(59,130,246,0); }
-  100% { box-shadow: 0 0 0 0  rgba(59,130,246,0); }
-}
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-6px); }
+  50%       { transform: translateY(-4px); }
 }
 @keyframes dot-bounce {
   0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
@@ -126,79 +106,89 @@
   from { stroke-dashoffset: 1800; }
   to   { stroke-dashoffset: 0; }
 }
-@keyframes glow-pulse {
-  0%, 100% { opacity: 0.5; }
-  50%       { opacity: 1; }
-}
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(32px); }
+  from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+@keyframes skyPan {
+  0%, 100% { transform: scale(1.06) translate3d(-1%, 0, 0); }
+  50%      { transform: scale(1.09) translate3d(1%, -1%, 0); }
+}
+@keyframes smogDriftA {
+  0%, 100% { transform: translate3d(-4%, 0, 0) scale(1); }
+  50%      { transform: translate3d(4%, -1.5%, 0) scale(1.05); }
+}
+@keyframes smogDriftB {
+  0%, 100% { transform: translate3d(5%, 1%, 0) scale(1.03); }
+  50%      { transform: translate3d(-5%, -1.5%, 0) scale(0.98); }
+}
+@keyframes breezeFlow {
+  0%   { stroke-dashoffset: 380; opacity: 0; }
+  18%  { opacity: 0.65; }
+  82%  { opacity: 0.48; }
+  100% { stroke-dashoffset: -380; opacity: 0; }
+}
+@keyframes moteDrift {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.22; }
+  50%      { transform: translate3d(14px, -22px, 0); opacity: 0.68; }
+}
 
-/* ─── Animation utility classes ─── */
-.animate-fade-in-up  { animation: fadeInUp 0.5s ease both; }
-.animate-fade-in     { animation: fadeIn 0.4s ease both; }
-.animate-shimmer     {
-  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.11) 50%, rgba(255,255,255,0.04) 75%);
+.animate-fade-in-up { animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-fade-in    { animation: fadeIn 0.35s ease both; }
+.animate-slide-up   { animation: slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-float      { animation: float 3.6s ease-in-out infinite; }
+.animate-sky-pan    { animation: skyPan 28s ease-in-out infinite; }
+.animate-smog-a     { animation: smogDriftA 18s ease-in-out infinite; }
+.animate-smog-b     { animation: smogDriftB 24s ease-in-out infinite; }
+.animate-mote       { animation: moteDrift 8s ease-in-out infinite; }
+.animate-line-draw  {
+  stroke-dasharray: 1800;
+  animation: line-draw 1.25s ease-out forwards;
+}
+.animate-breeze     {
+  stroke-dasharray: 130 250;
+  animation: breezeFlow var(--wind-dur, 7s) linear infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
   background-size: 200% auto;
   animation: shimmer 1.4s linear infinite;
 }
-.animate-pulse-ring  { animation: pulse-ring 2s ease-out infinite; }
-.animate-spin-slow   { animation: spin-slow 8s linear infinite; }
-.animate-float       { animation: float 3s ease-in-out infinite; }
-.animate-slide-up    { animation: slide-up 0.4s cubic-bezier(0.16,1,0.3,1) both; }
-.animate-line-draw   {
-  stroke-dasharray: 1800;
-  animation: line-draw 1.4s ease-out forwards;
-}
-.animate-glow        { animation: glow-pulse 2s ease-in-out infinite; }
 
-/* Typing dots */
 .typing-dot {
   display: inline-block;
-  width: 7px; height: 7px;
+  width: 6px; height: 6px;
   border-radius: 50%;
-  background: #60a5fa;
+  background: #0f766e;
   animation: dot-bounce 1.4s ease-in-out infinite;
 }
 .typing-dot:nth-child(2) { animation-delay: 0.16s; }
 .typing-dot:nth-child(3) { animation-delay: 0.32s; }
 
-/* Background decorative orbs */
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  pointer-events: none;
-  opacity: 0.15;
-}
-
-/* Hero search glow */
 .search-glow {
-  box-shadow: 0 0 0 0 rgba(59,130,246,0);
-  transition: box-shadow 0.3s ease;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
 }
 .search-glow:focus-within {
-  box-shadow: 0 0 0 3px rgba(59,130,246,0.3), 0 0 30px rgba(59,130,246,0.1);
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1), 0 16px 36px -14px rgba(15, 23, 42, 0.18);
 }
 
-/* Premium scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #111827; }
-::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #4b5563; }
-
-/* Step number glow */
 .step-badge {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem; height: 2rem;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  font-size: 0.875rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: white;
-  box-shadow: 0 0 16px rgba(59,130,246,0.4);
   flex-shrink: 0;
+  box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.25);
 }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
