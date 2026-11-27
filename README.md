@@ -2,7 +2,10 @@
 
 Built for **Hack2Skill × Google for Developers PromptWars Virtual — Challenge 6: Urban Air Quality Assistant**.
 
-VayuMitra helps Indian households, daily commuters, parents, seniors with respiratory sensitivities, and Resident Welfare Associations (RWAs) navigate winter smog and urban air pollution using **real-time verified telemetry**, **deterministic CPCB/GHG calculations**, and **Google Gemini 3.8 Flash** personalization.
+- **Live Deployed App:** https://vayumitra-urban-air-quality.vercel.app
+- **Public GitHub Repo:** https://github.com/vaavgit/vayumitra-urban-air-quality
+
+VayuMitra helps Indian households, daily commuters, parents, seniors with respiratory sensitivities, and Resident Welfare Associations (RWAs) navigate winter smog and urban air pollution using **real-time verified telemetry**, **deterministic CPCB/GHG calculations**, **state- and city-reactive atmospheric backdrops**, and **Google Gemini 3.8 Flash** personalization.
 
 ---
 
@@ -35,9 +38,13 @@ Before calling Gemini, server-side TypeScript modules compute verifiable metrics
 - **Deterministic Fallback Planner** ([`src/lib/aqi/deterministicPlan.ts`](src/lib/aqi/deterministicPlan.ts)): Guarantees a complete 3-pillar plan even if `GEMINI_API_KEY` is omitted or upstream Gemini calls fail.
 
 ### 3. GenAI Personalization Layer (`@google/genai` + `gemini-3.8-flash`)
-- Uses the Interactions API (`client.interactions.create`) with strict JSON Schema enforcement (`response_format: { type: 'text', mime_type: 'application/json', schema }`) in `/api/plan`.
+- Uses the Interactions API (`client.interactions.create`) with strict JSON Schema enforcement (`response_format: { type: 'text', mime_type: 'application/json', schema }`) in `/api/plan`, plus automatic multi-model failover (`gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`) against transient upstream spikes.
 - Response JSON is runtime-validated via Zod (`AIPlanResponseSchema`), and the server forcefully re-applies deterministic `co2eSavedKgPerDay`, `pm25ReductionPercent`, and `treeEquivalent` values so the LLM can never alter calculated numbers.
 - Multi-turn contextual Q&A in `/api/chat` uses `previous_interaction_id` grounded exclusively in the active city's real-time telemetry.
+
+### 4. City, State & AQI-Reactive Atmospheric Experience
+- Dedicated fine-line vector monuments, minimalist city selector icons, and regional biome palettes cover **all 28 Indian States, 8 Union Territories, and major cities** (`src/components/CityLandmarks.tsx`), paired with dynamic AQI-reactive cloud/smog backdrops, dust motes, and wind streamlines (`src/components/CityAtmosphere.tsx`).
+- Canonical Indian state-to-capital mapping (`src/lib/aqi/providers/openMeteo.ts`) resolves both city searches and state-level queries reliably.
 
 ---
 
@@ -129,6 +136,6 @@ npm run dev
 ```bash
 npx tsc --noEmit
 npm run lint
-npm run test
+npm run test   # 6 Vitest suites, 42 automated tests
 npm run build
 ```
