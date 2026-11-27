@@ -1,26 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --aqi-good: #00b050;
+  --aqi-satisfactory: #92d050;
+  --aqi-moderate: #cccc00;
+  --aqi-poor: #ff7c00;
+  --aqi-very-poor: #ff0000;
+  --aqi-severe: #7030a0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .aqi-badge-good { background-color: var(--aqi-good); }
+  .aqi-badge-satisfactory { background-color: var(--aqi-satisfactory); }
+  .aqi-badge-moderate { background-color: var(--aqi-moderate); }
+  .aqi-badge-poor { background-color: var(--aqi-poor); }
+  .aqi-badge-very-poor { background-color: var(--aqi-very-poor); }
+  .aqi-badge-severe { background-color: var(--aqi-severe); }
 }
