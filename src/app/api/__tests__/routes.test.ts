@@ -198,6 +198,76 @@ describe("API Routes", () => {
       expect(body.plan.commuteAlternative.co2eSavedKgPerDay).toBeCloseTo(3.46, 1);
       expect(body.plan.commuteAlternative.pm25ReductionPercent).toBe(50);
     });
+
+    it("automatically fails over to gemini-3.5-flash-lite if gemini-3.8-flash returns 503", async () => {
+      process.env.GEMINI_API_KEY = "test-key";
+      const validPlanPayload = {
+        morningRoutine: {
+          timeRange: "6 AM - 10 AM",
+          recommended: ["Wear N95"],
+          avoid: ["Outdoor run"],
+          timing: "Afternoon clean window",
+          co2eImpact: "Saves 3.46 kg",
+          pm25Impact: "50% drop",
+        },
+        afternoonRoutine: {
+          timeRange: "12 PM - 4 PM",
+          recommended: ["Ventilate briefly"],
+          avoid: ["Peak road dust"],
+          timing: "Window peaks 2 PM",
+          co2eImpact: "Trip chaining",
+          pm25Impact: "Lower exposure",
+        },
+        eveningRoutine: {
+          timeRange: "5 PM - 9 PM",
+          recommended: ["Seal drafts"],
+          avoid: ["Incense"],
+          timing: "Before 5 PM",
+          co2eImpact: "Zero idling",
+          pm25Impact: "Stops inversion PM2.5",
+        },
+        iaqHacks: [
+          {
+            title: "Exhaust Fan",
+            description: "Run exhaust fan while cooking",
+            costTier: "Free",
+            impact: "High",
+            priority: 1,
+          },
+        ],
+        commuteAlternative: {
+          current: "Private Car (Petrol)",
+          recommended: "Metro",
+          co2eSavedKgPerDay: 3.46,
+          pm25ReductionPercent: 50,
+          treeEquivalent: 58,
+          justification: "Metro minimizes commute exposure.",
+        },
+        summary: "Fallback Gemini model succeeded.",
+      };
+
+      mocks.interactionsCreate
+        .mockRejectedValueOnce(new Error("503 gemini-3.8-flash is currently experiencing high demand"))
+        .mockResolvedValueOnce({
+          id: "int-fallback",
+          output_text: JSON.stringify(validPlanPayload),
+        });
+
+      const req = new NextRequest("http://localhost:3000/api/plan", {
+        method: "POST",
+        body: JSON.stringify({
+          city: "Delhi",
+          persona: { type: "commuter", commuteMode: "car", commuteDistanceKm: 10 },
+        }),
+      });
+      const res = await postPlan(req);
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.plan.confidence).toBe("ai");
+      expect(mocks.interactionsCreate).toHaveBeenCalledTimes(2);
+      expect(mocks.interactionsCreate.mock.calls[0][0].model).toBe("gemini-3.8-flash");
+      expect(mocks.interactionsCreate.mock.calls[1][0].model).toBe("gemini-3.5-flash-lite");
+    });
   });
 
   describe("POST /api/chat", () => {

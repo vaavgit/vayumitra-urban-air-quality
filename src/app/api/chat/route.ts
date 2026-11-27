@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { createInteractionWithFallback } from "@/lib/geminiClient";
 import { ChatRequestSchema } from "@/lib/validation";
 import { createRateLimiter, getClientIP } from "@/lib/rateLimit";
 
@@ -78,8 +79,7 @@ VERIFIED CONTEXT:
 - Household Persona: ${context.persona}
 - Source: Open-Meteo API (real-time)`;
 
-    const interaction = await client.interactions.create({
-      model: "gemini-3.8-flash",
+    const { interaction } = await createInteractionWithFallback(client, {
       input: `<user_query>${message}</user_query>`,
       system_instruction: systemPrompt,
       store: true,

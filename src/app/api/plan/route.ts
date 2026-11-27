@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { createInteractionWithFallback } from "@/lib/geminiClient";
 import { resolveIndianLocation, fetchFullAQData } from "@/lib/aqi/providers/openMeteo";
 import { calculateCPCBNAQI } from "@/lib/aqi/cpcbNaqi";
 import { findDiurnalWindows } from "@/lib/aqi/diurnalWindow";
@@ -187,8 +188,7 @@ Provide 5-7 IAQ hacks ordered Free -> DIY -> Appliance with specific reasoning.`
     let aiPlan: AIPlan;
 
     try {
-      const interaction = await client.interactions.create({
-        model: "gemini-3.8-flash",
+      const { interaction } = await createInteractionWithFallback(client, {
         input: userPrompt,
         system_instruction: systemPrompt,
         response_format: {
