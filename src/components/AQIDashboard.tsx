@@ -61,7 +61,7 @@ function AQIRingGauge({ aqi, category }: { aqi: number; category: string }) {
   const { stroke, glow } = getAQIRingColor(category);
 
   return (
-    <svg viewBox="0 0 140 140" className="w-36 h-36" aria-hidden="true">
+    <svg viewBox="0 0 140 140" className="w-28 h-28" aria-hidden="true">
       {/* Subtle outer dial halo */}
       <circle cx={cx} cy={cy} r={62} fill="none" stroke="rgba(15,23,42,0.04)" strokeWidth="1" />
       {/* Track */}
@@ -127,13 +127,13 @@ function PollutantCard({
 
   return (
     <div
-      className={`rounded-2xl p-3.5 transition-all border ${
+      className={`rounded-xl p-2.5 sm:p-3 transition-all border ${
         over
           ? "bg-rose-50/75 border-rose-200 hover:bg-rose-50"
           : "bg-white/85 border-slate-200/80 hover:border-slate-300 hover:bg-white"
       }`}
     >
-      <div className="flex items-center justify-between mb-1">
+      <div className="flex items-center justify-between mb-0.5">
         <span className="text-xs text-slate-600 font-semibold">{label}</span>
         {over ? (
           <span className="text-[10px] text-rose-700 font-semibold">▲ Exceeds CPCB</span>
@@ -141,8 +141,8 @@ function PollutantCard({
           <span className="text-[10px] text-slate-500">{subLabel}</span>
         )}
       </div>
-      <div className="flex items-baseline gap-1.5 mb-2">
-        <span className="text-xl font-bold text-slate-900">{typeof value === "number" ? value.toFixed(1) : "–"}</span>
+      <div className="flex items-baseline gap-1.5 mb-1.5">
+        <span className="text-lg sm:text-xl font-bold text-slate-900">{typeof value === "number" ? value.toFixed(1) : "–"}</span>
         <span className="text-[11px] text-slate-500">{unit}</span>
       </div>
       <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -192,17 +192,17 @@ export default function AQIDashboard({
       aria-label="Live AQI Dashboard"
       aria-live="polite"
       aria-atomic="true"
-      className="glass-card p-6 animate-fade-in-up relative overflow-hidden"
+      className="glass-card p-4 sm:p-5 animate-fade-in-up relative overflow-hidden"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         {cityDisplayName && (
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900">
               {lang === "hi" ? `लाइव वायु गुणवत्ता: ${cityDisplayName}` : `Live Air Quality: ${cityDisplayName}`}
             </h3>
-            <span className="text-[11px] text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
               LIVE
             </span>
           </div>
@@ -221,33 +221,33 @@ export default function AQIDashboard({
       </div>
 
       {/* Main AQI section */}
-      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-6">
-        <div className="flex flex-col items-center gap-2 shrink-0">
+      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 mb-3.5">
+        <div className="flex flex-col items-center gap-1.5 shrink-0">
           <AQIRingGauge aqi={naqi.aqi} category={naqi.category} />
           <div
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold border ${ringStyle.pillBg} ${ringStyle.pillText} ${ringStyle.pillBorder}`}
+            className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold border ${ringStyle.pillBg} ${ringStyle.pillText} ${ringStyle.pillBorder}`}
           >
             <span role="img" aria-label={`AQI category: ${naqi.category}`}>{emoji}</span>
             <span>{displayCategory}</span>
           </div>
         </div>
 
-        <div className="flex-1 w-full space-y-4">
-          <div className={`rounded-2xl border px-4 py-3 ${cls.bg} ${cls.border}`}>
-            <p className={`text-sm sm:text-base font-semibold leading-relaxed ${cls.text}`}>{naqi.healthMessage}</p>
-            <p className="text-xs text-slate-600 mt-1">
+        <div className="flex-1 w-full space-y-2.5">
+          <div className={`rounded-xl border px-3.5 py-2.5 ${cls.bg} ${cls.border}`}>
+            <p className={`text-sm font-semibold leading-snug ${cls.text}`}>{naqi.healthMessage}</p>
+            <p className="text-xs text-slate-600 mt-0.5">
               Dominant pollutant: <strong className="text-slate-900">{naqi.dominantPollutant}</strong>{" "}
               <span className="text-slate-500">(CPCB NAQI)</span>
             </p>
           </div>
 
           {/* CPCB NAQI 0-500 Scale Spectrum */}
-          <div className="bg-white/80 border border-slate-200/80 rounded-xl p-3">
-            <div className="flex justify-between text-[11px] text-slate-500 mb-1.5 font-medium">
+          <div className="bg-white/80 border border-slate-200/80 rounded-xl px-3 py-2">
+            <div className="flex justify-between text-[10px] text-slate-500 mb-1 font-medium">
               <span>CPCB NAQI Scale</span>
               <span>0 (Good) — 500 (Severe)</span>
             </div>
-            <div className="relative h-2.5 rounded-full overflow-hidden flex bg-slate-100">
+            <div className="relative h-2 rounded-full overflow-hidden flex bg-slate-100">
               {NAQI_BANDS.map((b) => (
                 <div
                   key={b.label}
@@ -273,19 +273,19 @@ export default function AQIDashboard({
           </div>
 
           {/* Sub-indices */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {Object.entries(naqi.subIndices)
               .sort((a, b) => b[1] - a[1])
               .slice(0, 4)
               .map(([k, v]) => {
                 const pct = Math.min((v / 500) * 100, 100);
                 return (
-                  <div key={k} className="flex items-center gap-2 bg-white/85 border border-slate-200 rounded-lg px-2.5 py-1.5">
-                    <span className="text-xs text-slate-600 font-mono font-medium">{k}</span>
-                    <div className="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div key={k} className="flex items-center gap-1.5 bg-white/85 border border-slate-200 rounded-lg px-2 py-1">
+                    <span className="text-[11px] text-slate-600 font-mono font-medium">{k}</span>
+                    <div className="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                       <div className="h-full rounded-full bg-slate-800" style={{ width: `${Math.max(4, pct)}%` }} />
                     </div>
-                    <span className="text-xs text-slate-900 font-bold">{v}</span>
+                    <span className="text-[11px] text-slate-900 font-bold">{v}</span>
                   </div>
                 );
               })}
@@ -294,27 +294,27 @@ export default function AQIDashboard({
       </div>
 
       {/* Pollutant Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
         <PollutantCard label="PM2.5" value={pm25} unit="µg/m³" limit={60} subLabel="24h limit: 60" barColor="bg-sky-600" />
         <PollutantCard label="PM10" value={pm10} unit="µg/m³" limit={100} subLabel="24h limit: 100" barColor="bg-indigo-600" />
         <PollutantCard label="NO₂" value={no2} unit="µg/m³" limit={80} subLabel="24h limit: 80" barColor="bg-amber-600" />
         <PollutantCard label="Temp" value={temperature} unit="°C" limit={999} subLabel="Ambient" barColor="bg-teal-600" />
       </div>
 
-      {/* Weather chips */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        <WeatherChip icon="💧" label={`Humidity ${humidity}%`} />
-        <WeatherChip icon="💨" label={`Wind ${windSpeed} km/h`} hint={dispersionHint} />
-      </div>
-
-      {/* Data footer */}
-      <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500 border-t border-slate-200/80 pt-3">
-        <span>📡 Source: <strong className="text-slate-800">{source}</strong></span>
-        <span>🕐 Fetched: <strong className="text-slate-800">{fetchedAt} IST</strong></span>
-        <span className="text-emerald-700 font-semibold flex items-center gap-1">
-          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-          Real-time verified telemetry
-        </span>
+      {/* Weather + Source combined compact footer */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 border-t border-slate-200/80 pt-2.5">
+        <div className="flex flex-wrap gap-2">
+          <WeatherChip icon="💧" label={`Humidity ${humidity}%`} />
+          <WeatherChip icon="💨" label={`Wind ${windSpeed} km/h`} hint={dispersionHint} />
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>📡 <strong className="text-slate-800">{source}</strong></span>
+          <span>🕐 <strong className="text-slate-800">{fetchedAt} IST</strong></span>
+          <span className="text-emerald-700 font-semibold flex items-center gap-1">
+            <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+            Verified telemetry
+          </span>
+        </div>
       </div>
     </section>
   );

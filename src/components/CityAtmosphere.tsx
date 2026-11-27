@@ -173,14 +173,14 @@ export default function CityAtmosphere({ cityName, aqi = 0, category, windSpeed 
 
       {/* Monumental Architectural City Building Illustration spanning hero & frosted cards */}
       <div
-        className="absolute inset-x-0 top-12 sm:top-10 flex justify-center transition-opacity duration-700"
+        className="absolute inset-x-0 top-4 sm:top-2 flex justify-center transition-opacity duration-700"
         style={{
-          maskImage: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,0.9) 82%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,0.9) 82%, transparent 100%)",
+          maskImage: "linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,1) 16%, rgba(0,0,0,0.9) 82%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,1) 16%, rgba(0,0,0,0.9) 82%, transparent 100%)",
         }}
       >
         <div
-          className="w-[min(96vw,780px)] h-[min(88vh,740px)] transition-all duration-700"
+          className="w-[min(96vw,740px)] h-[min(92vh,700px)] transition-all duration-700"
           style={{ opacity: theme.buildingOpacity }}
         >
           <MonumentBackdrop city={cityName} stroke={theme.buildingInk} strokeWidth={1.35} />

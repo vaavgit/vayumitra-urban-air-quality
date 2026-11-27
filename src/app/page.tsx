@@ -258,14 +258,14 @@ export default function HomePage() {
 
       {/* HEADER */}
       <header className="sticky top-0 z-30 border-b border-slate-900/10 bg-white/75 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="text-2xl animate-float inline-block shrink-0" role="img" aria-label="VayuMitra leaf icon">🌿</span>
+        <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="text-xl animate-float inline-block shrink-0" role="img" aria-label="VayuMitra leaf icon">🌿</span>
             <div className="min-w-0">
-              <h1 className="text-lg font-extrabold text-slate-900 leading-none tracking-tight">{t.title}</h1>
-              <p className="text-[11px] text-slate-500 mt-0.5 truncate">{t.tagline}</p>
+              <h1 className="text-base sm:text-lg font-extrabold text-slate-900 leading-none tracking-tight">{t.title}</h1>
+              <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate">{t.tagline}</p>
             </div>
-            <div className="hidden sm:flex items-center gap-1.5 ml-2 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            <div className="hidden sm:flex items-center gap-1.5 ml-2 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[10px] text-emerald-800 font-semibold">Live Telemetry</span>
             </div>
@@ -276,7 +276,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={refresh}
-                className="flex items-center gap-1.5 text-xs text-slate-700 hover:text-slate-950 border border-slate-200 hover:border-slate-300 bg-white/90 rounded-full px-3 py-1.5 transition-all font-medium shadow-2xs"
+                className="flex items-center gap-1.5 text-xs text-slate-700 hover:text-slate-950 border border-slate-200 hover:border-slate-300 bg-white/90 rounded-full px-3 py-1 transition-all font-medium shadow-2xs"
                 aria-label="Refresh air quality data"
               >
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -288,7 +288,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setLang("en")}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${lang === "en" ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all ${lang === "en" ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
                 aria-pressed={lang === "en"}
               >
                 EN
@@ -296,7 +296,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setLang("hi")}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${lang === "hi" ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all ${lang === "hi" ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
                 aria-pressed={lang === "hi"}
               >
                 हिं
@@ -307,38 +307,38 @@ export default function HomePage() {
       </header>
 
       {/* HERO SECTION */}
-      <div className="relative z-10 pt-10 pb-8 px-4 text-center">
+      <div className="relative z-10 pt-3 pb-3 px-4 text-center">
         <div className="max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-white/85 backdrop-blur border border-slate-200 rounded-full px-4 py-1.5 text-xs text-slate-700 font-medium mb-4 shadow-2xs">
+          <div className="inline-flex items-center gap-2 bg-white/85 backdrop-blur border border-slate-200 rounded-full px-3 py-1 text-[11px] text-slate-700 font-medium mb-2 shadow-2xs">
             <span className={`w-1.5 h-1.5 rounded-full ${activeAtmo.dotClass} animate-pulse`} />
             <span>
               {activeLandmark.monumentName} · {activeAtmo.label}
             </span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 mb-3 leading-tight tracking-tight">
+          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mb-1 leading-tight tracking-tight">
             {t.heroHeadlinePrefix}{" "}
             <span className="text-teal-700">{t.heroHeadlineAccent}</span>
           </h2>
-          <p className="text-slate-600 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
+          <p className="text-slate-600 text-xs sm:text-sm max-w-xl mx-auto leading-snug">
             {t.heroSubtitle}
           </p>
         </div>
       </div>
 
       {/* MAIN CONTENT */}
-      <main className="max-w-6xl mx-auto px-4 pb-16 space-y-8 relative z-10">
+      <main className="max-w-6xl mx-auto px-4 pb-16 space-y-5 relative z-10">
         {/* Step 1: BookMyShow-Style Centered Landmark Strip + Compact Frosted Search */}
-        <section aria-label="Step 1: Choose your city" className="space-y-4">
-          <div className="flex items-center justify-center gap-2.5 text-center">
-            <div className="step-badge">1</div>
-            <h2 className="text-sm font-bold text-slate-800">{t.cityHeading}</h2>
+        <section aria-label="Step 1: Choose your city" className="space-y-2.5">
+          <div className="flex items-center justify-center gap-2 text-center">
+            <div className="w-5 h-5 rounded-full bg-slate-900 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0">1</div>
+            <h2 className="text-xs sm:text-sm font-bold text-slate-800">{t.cityHeading}</h2>
             <span className="hidden sm:inline text-xs text-slate-600 font-medium">
               · {activeLandmark.cityLabel} ({activeLandmark.monumentName})
             </span>
           </div>
 
           {/* BookMyShow-style floating landmark icons (selected city highlighted in crisp slate frame) */}
-          <div className="max-w-3xl mx-auto grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-2.5">
+          <div className="max-w-3xl mx-auto grid grid-cols-4 sm:grid-cols-8 gap-1.5 sm:gap-2">
             {QUICK_CITY_ORDER.map((cityKey) => {
               const spec = CITY_LANDMARKS[cityKey];
               const isSelected = activeCity.toLowerCase() === cityKey.toLowerCase();
@@ -348,21 +348,21 @@ export default function HomePage() {
                   type="button"
                   onClick={() => handleQuickCity(cityKey)}
                   title={`${spec.cityLabel} (${spec.monumentName})`}
-                  className={`group flex flex-col items-center justify-center gap-1 px-2 py-2.5 rounded-2xl border-2 transition-all hover:-translate-y-0.5 active:scale-95 ${
+                  className={`group flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 rounded-xl border-2 transition-all hover:-translate-y-0.5 active:scale-95 ${
                     isSelected
                       ? "bg-stone-200/55 backdrop-blur-md border-slate-700/80 text-slate-950 shadow-sm"
                       : "bg-transparent border-transparent text-slate-700 hover:bg-white/55 hover:border-slate-300/70 hover:text-slate-950"
                   }`}
                   aria-pressed={isSelected}
                 >
-                  <div className="w-11 h-8 transition-transform group-hover:scale-105">
+                  <div className="w-9 h-6 sm:w-10 sm:h-7 transition-transform group-hover:scale-105">
                     <LandmarkIcon
                       city={cityKey}
                       stroke={isSelected ? "#0f172a" : "#334155"}
                       strokeWidth={isSelected ? 1.85 : 1.5}
                     />
                   </div>
-                  <span className={`text-xs font-semibold tracking-tight ${isSelected ? "text-slate-950" : "text-slate-800"}`}>
+                  <span className={`text-[11px] font-semibold tracking-tight ${isSelected ? "text-slate-950" : "text-slate-800"}`}>
                     {cityKey}
                   </span>
                 </button>
@@ -372,7 +372,7 @@ export default function HomePage() {
 
           {/* Centered Search Bar */}
           <div className="relative max-w-2xl mx-auto" ref={searchBoxRef}>
-            <div className="flex flex-col sm:flex-row gap-2 search-glow rounded-2xl bg-white/88 backdrop-blur-md border border-white/90 p-1.5 shadow-md">
+            <div className="flex flex-col sm:flex-row gap-1.5 search-glow rounded-2xl bg-white/88 backdrop-blur-md border border-white/90 p-1 shadow-md">
               <div className="relative flex-1">
                 <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                 <input
@@ -390,17 +390,17 @@ export default function HomePage() {
                     if (e.key === "Escape") setShowSuggestions(false);
                   }}
                   placeholder={t.cityPlaceholder}
-                  className="w-full bg-transparent text-slate-900 placeholder-slate-400 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium focus:outline-none"
+                  className="w-full bg-transparent text-slate-900 placeholder-slate-400 rounded-xl pl-10 pr-4 py-2 text-sm font-medium focus:outline-none"
                   aria-label="City name input"
                   aria-autocomplete="list"
                 />
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleCitySearch()}
                   disabled={aqLoading}
-                  className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-60 active:scale-95 whitespace-nowrap shadow-xs"
+                  className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all disabled:opacity-60 active:scale-95 whitespace-nowrap shadow-xs"
                   aria-label="Search for air quality"
                 >
                   {aqLoading ? (
@@ -413,7 +413,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={handleGeolocate}
-                  className="bg-slate-100/90 hover:bg-slate-200/80 border border-slate-200 text-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all active:scale-95 whitespace-nowrap"
+                  className="bg-slate-100/90 hover:bg-slate-200/80 border border-slate-200 text-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition-all active:scale-95 whitespace-nowrap"
                   aria-label="Use my current location"
                 >
                   {t.geoBtn}
@@ -458,7 +458,7 @@ export default function HomePage() {
             <div className="glass-card p-6 space-y-4">
               <div className="h-5 w-52 rounded-lg animate-shimmer" />
               <div className="flex flex-col sm:flex-row gap-6 items-center">
-                <div className="w-36 h-36 rounded-full animate-shimmer shrink-0" />
+                <div className="w-28 h-28 rounded-full animate-shimmer shrink-0" />
                 <div className="flex-1 w-full space-y-3">
                   <div className="h-4 w-3/4 rounded animate-shimmer" />
                   <div className="h-4 w-1/2 rounded animate-shimmer" />
